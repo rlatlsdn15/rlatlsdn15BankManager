@@ -1,0 +1,5 @@
+{
+  "rules": {
+    "gagyebu": { ".read": true, ".write": true }
+  }
+}
