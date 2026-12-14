@@ -339,10 +339,13 @@ import { getDatabase, ref, get, set, remove, runTransaction } from 'https://www.
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser, setPersistence, browserLocalPersistence, browserSessionPersistence } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js';
 // Firebase 콘솔 → 프로젝트 설정 → 일반 → 내 앱(웹)의 설정값. apiKey는 공개되어도 되는 값이고, 접근은 데이터베이스 규칙이 막는다.
 const FB={
- apiKey:'',
+ apiKey:'AIzaSyAwxLyv0umDIzmywbApUMCuC1ZNw0sLpIA',
  authDomain:'rlatlsdn15bankmanager.firebaseapp.com',
  databaseURL:'https://rlatlsdn15bankmanager-default-rtdb.firebaseio.com',
- projectId:'rlatlsdn15bankmanager'};
+ projectId:'rlatlsdn15bankmanager',
+ storageBucket:'rlatlsdn15bankmanager.firebasestorage.app',
+ messagingSenderId:'1014232595360',
+ appId:'1:1014232595360:web:074cddbf2d90ac9bd202c5'};
 const fbApp=initializeApp(FB),rtdb=getDatabase(fbApp),auth=getAuth(fbApp);
 /* 저장 구조
    profiles/{0~3}               유저 칸: {name, email, uid, created} (누구나 읽기, 본인만 쓰기)
