@@ -15,6 +15,19 @@
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid"
       }
+    },
+    "board": {
+      ".read": "auth != null",
+      "$id": {
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && newData.exists() && newData.child('uid').val() === data.child('uid').val()) || (data.exists() && !newData.exists() && data.child('uid').val() === auth.uid))",
+        ".validate": "newData.hasChildren(['kind', 'title', 'status', 'uid', 'name', 'created']) && newData.child('title').isString() && newData.child('title').val().length >= 1 && newData.child('title').val().length <= 80 && newData.child('kind').isString() && newData.child('kind').val().matches(/^(fix|change|idea)$/) && newData.child('status').isString() && newData.child('status').val().matches(/^(todo|doing|done)$/)",
+        "body": {
+          ".validate": "newData.isString() && newData.val().length <= 1000"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 12"
+        }
+      }
     }
   }
 }

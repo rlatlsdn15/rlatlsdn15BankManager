@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="가계부">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="claude:search" content="최대 4명이 각자 비밀번호로 로그인해 따로 쓰는 가계부입니다(자동 로그인 지원). 달력, 결산, 분석 세 개의 탭으로 된 개인 가계부 프로그램입니다. 날짜를 눌러 근로소득, 기타소득, 고정지출, 공과금, 일반지출, 식비, 유류비, 생활비, 저축 아홉 가지 항목으로 금액을 기록하고, 월세·월급처럼 매달 같은 기록은 '매달 반복'으로 한 번만 입력하면 달력에 원색으로 표시되고, 월별·항목별 합계와 원형 그래프, 월별 추이, 절약 포인트가 자동으로 계산됩니다. 옅은 흑백 모노톤 화면에 항목만 원색으로 구분되는 가계부·용돈기입장입니다.">
+<meta name="claude:search" content="최대 4명이 각자 비밀번호로 로그인해 따로 쓰는 가계부입니다(자동 로그인 지원). 달력, 결산, 분석 세 개의 탭으로 된 개인 가계부 프로그램이고, 모든 유저가 함께 수정할 점·변경점을 적어 두는 게시판 탭이 있습니다. 날짜를 눌러 근로소득, 기타소득, 고정지출, 공과금, 일반지출, 식비, 유류비, 생활비, 저축 아홉 가지 항목으로 금액을 기록하고, 월세·월급처럼 매달 같은 기록은 '매달 반복'으로 한 번만 입력하면 달력에 원색으로 표시되고, 월별·항목별 합계와 원형 그래프, 월별 추이, 절약 포인트가 자동으로 계산됩니다. 옅은 흑백 모노톤 화면에 항목만 원색으로 구분되는 가계부·용돈기입장입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* VOICE work: a quiet, exact household ledger
@@ -31,7 +31,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Pretendard Variable","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,3vw)}
 .top{background:var(--sf);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5}
 .hd{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding-block:14px}
@@ -44,9 +44,10 @@ h3{font-size:16px;margin:0 0 10px}
 .tools{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
 .btn,button.b{border:1px solid var(--ln);background:var(--sf);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:14px;min-height:40px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 @media(hover:hover){.btn:hover,button.b:hover{background:var(--sf2)}.day:not(.pad):hover{background:var(--sf2)}}
-button:focus-visible,select:focus-visible,input:focus-visible,.btn:focus-within{outline:2px solid var(--hi);outline-offset:2px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.btn:focus-within{outline:2px solid var(--hi);outline-offset:2px}
 .pri{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important;font-weight:700}
-select,input{border:1px solid var(--ln);background:var(--sf);border-radius:8px;padding:8px 10px;font-size:16px;min-height:42px}
+select,input,textarea{border:1px solid var(--ln);background:var(--sf);border-radius:8px;padding:8px 10px;font-size:16px;min-height:42px}
+textarea{resize:vertical;line-height:1.5}
 button.b[hidden]{display:none}
 .tab[hidden]{display:none}
 main{padding-bottom:60px}
@@ -181,6 +182,33 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
 .mi:hover{background:var(--sf2)}
 .mi[hidden]{display:none}
 .umenu hr{border:0;border-top:1px solid var(--ln);margin:4px 0}
+/* 게시판: 수정할 점·변경점 메모 */
+.bw summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:28px}
+.bw summary::-webkit-details-marker{display:none}
+.bw summary::after{content:"+";font-size:22px;font-weight:400;color:var(--mu)}
+.bw[open] summary::after{content:"−"}
+.bw summary:focus-visible{outline:2px solid var(--hi);outline-offset:4px;border-radius:4px}
+.bw form{margin-top:12px}
+.bw .fb{position:static;padding:0;border:0;background:none}
+.bw .fb button{justify-content:center}
+.flt{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 10px}
+.flt button{border:1px solid var(--ln);background:var(--sf);border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer;font-size:14px;font-weight:600;color:var(--mu)}
+.flt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.flt em{font-style:normal;font-weight:400;margin-left:6px;font-variant-numeric:tabular-nums}
+.posts{display:grid;gap:8px}
+.post{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;display:grid;gap:6px}
+.post.ed{outline:2px solid var(--ink)}
+.post.done .pt,.post.done .pb{color:var(--mu)}
+.post.done .pt{text-decoration:line-through}
+.ph{display:flex;align-items:flex-start;gap:8px}
+.pt{flex:1;font-size:16px;line-height:1.4;padding-top:2px}
+.kd{flex:none;font-size:12px;font-weight:700;border:1px solid var(--ln);border-radius:4px;padding:1px 6px;margin-top:3px;white-space:nowrap;color:var(--mu)}
+.kd.k-fix{border-color:var(--ink);color:var(--ink)}
+.st{flex:none;border:1px solid var(--ln);background:var(--sf);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:30px;white-space:nowrap}
+.st.s-doing{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.st.s-done{background:var(--sf2);color:var(--mu)}
+.pb{margin:0;white-space:pre-wrap;font-size:14px}
+.pm{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;color:var(--mu);font-size:13px}
 @media(max-width:600px){.slots{grid-template-columns:repeat(2,minmax(0,140px))}}
 @media(max-width:900px){.donuts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
 /* 폰 전용 요소 (넓은 화면에서는 숨김) */
@@ -330,6 +358,7 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
   <button role="tab" data-tab="calendar" id="tb-calendar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>달력</button>
   <button role="tab" data-tab="settle" id="tb-settle"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8.5h6M9 12.5h6"/></svg>결산</button>
   <button role="tab" data-tab="analysis" id="tb-analysis"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>분석</button>
+  <button role="tab" data-tab="board" id="tb-board"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-6 4z"/><path d="M8 9h8M8 12.5h5"/></svg>게시판</button>
  </nav>
  <div class="tools">
   <button class="b" id="bExp" title="모든 기록을 JSON 파일로 저장">백업 저장</button>
@@ -429,6 +458,22 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
  <div class="scroll"><table id="aTop"></table></div></div>
  </div>
 </section>
+
+<!-- 4. 게시판: 수정할 점·변경점 메모 (모든 유저가 함께 봄) -->
+<section class="tab" id="t-board" role="tabpanel" aria-labelledby="tb-board" hidden>
+ <div class="bar"><span class="ttl">게시판</span><span class="mu">수정할 점·변경점을 적어 두는 곳 · 모든 유저가 함께 봅니다</span></div>
+ <details class="panel bw" id="bW">
+  <summary id="bWT">새 메모 쓰기</summary>
+  <form id="bF" novalidate>
+   <label>종류<select id="bK"><option value="fix">수정할 점</option><option value="change">변경점</option><option value="idea">아이디어</option></select></label>
+   <label>제목<input id="bTi" maxlength="80" autocomplete="off" placeholder="예: 분석 카드 글자가 너무 작음"></label>
+   <label>내용 (선택)<textarea id="bBo" maxlength="1000" rows="4" placeholder="어느 화면에서, 어떻게 바꾸면 좋을지"></textarea></label>
+   <div class="fb"><button type="submit" class="b pri" id="bS">등록</button><button type="button" class="b" id="bX" hidden>편집 취소</button></div>
+  </form>
+ </details>
+ <div class="flt" id="bFlt" aria-label="상태로 거르기"></div>
+ <div class="posts" id="bList"></div>
+</section>
 </main>
 
 <div class="ov" id="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mT">
@@ -450,7 +495,7 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js';
-import { getDatabase, ref, get, set, remove, runTransaction } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-database.js';
+import { getDatabase, ref, get, set, update, remove, runTransaction, onValue } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-database.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser, setPersistence, browserLocalPersistence, browserSessionPersistence } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js';
 // Firebase 콘솔 → 프로젝트 설정 → 일반 → 내 앱(웹)의 설정값. apiKey는 공개되어도 되는 값이고, 접근은 데이터베이스 규칙이 막는다.
 const FB={
@@ -465,7 +510,8 @@ const fbApp=initializeApp(FB),rtdb=getDatabase(fbApp),auth=getAuth(fbApp);
 /* 저장 구조
    profiles/{0~3}               유저 칸: {name, email, uid, created} (누구나 읽기, 본인만 쓰기)
    books/{uid}/entries/{id}     그 유저의 기록 (본인만 읽고 쓰기)
-   books/{uid}/recurring/{id}   그 유저의 반복 항목 */
+   books/{uid}/recurring/{id}   그 유저의 반복 항목
+   board/{id}                   게시판 메모: {kind, title, body, status, uid, name, created, updated} (로그인한 유저 모두 읽고 쓰기, 삭제는 쓴 사람만) */
 let ENT='',REC='';// 로그인한 유저의 경로
 const CATS=[
  {k:'근로소득',c:'#0047FF',t:'in'},
@@ -544,7 +590,7 @@ function cardsByDay(list,empty){if(!list.length)return`<p class="empty">${empty}
   return`<div class="eh"><span>${d.slice(0,7)===cur?dayL(d):d.slice(0,4)+'년 '+dayL(d)}</span>${o?`<span>−${won(o)}</span>`:''}</div><div class="eg">${es.map(e=>ecard(e,e.cat+(e.note?' · '+esc(e.note):''))).join('')}</div>`}).join('')}
 
 /* ---------- 탭 ---------- */
-const TABS=['calendar','settle','analysis'],TABN={calendar:'Calendar',settle:'Settle',analysis:'Analysis'};
+const TABS=['calendar','settle','analysis','board'],TABN={calendar:'Calendar',settle:'Settle',analysis:'Analysis',board:'Board'};
 let tab='calendar';
 function showTab(t){tab=TABS.includes(t)?t:'calendar';
  for(const x of TABS){$('#t-'+x).hidden=x!==tab;$('#tb-'+x).setAttribute('aria-selected',x===tab)}
@@ -554,7 +600,7 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');i
  go('Main/'+TABN[b.dataset.tab],true);showTab(b.dataset.tab)});
 
 /* ---------- 주소(화면마다 다른 URL) ----------
-   …/Login(유저 선택) · …/Password · …/Register · …/Loading · …/Main/Calendar|Settle|Analysis
+   …/Login(유저 선택) · …/Password · …/Register · …/Loading · …/Main/Calendar|Settle|Analysis|Board
    파일은 index.html 하나이고 주소만 History API로 바꾼다. 이 주소로 바로 들어오거나 새로고침하면
    정적 호스팅(GitHub Pages)이 404.html을 보여 주고, 404.html이 index.html?r=경로 로 돌려보낸다. */
 const BASE=new URL('.',document.querySelector('link[rel=manifest]').href).pathname;// 앱이 놓인 폴더 (예: /rlatlsdn15BankManager/)
@@ -801,6 +847,47 @@ syncDots();
 /* + 버튼: 오늘(보고 있는 달이 다르면 그 달 1일)로 새 기록 */
 $('#fab').onclick=()=>openM(TODAY.slice(0,7)===cur?TODAY:`${cur}-01`);
 
+/* ---------- 4. 게시판 ----------
+   board/{id} 하나를 모든 유저가 함께 본다. onValue로 실시간 반영 (다른 기기에서 쓴 글도 바로 보임).
+   상태(할 일 → 진행 중 → 완료)는 누구나 바꿀 수 있고, 글 수정·삭제는 쓴 사람만. */
+const KIND={fix:'수정할 점',change:'변경점',idea:'아이디어'},STAT={todo:'할 일',doing:'진행 중',done:'완료'},SNEXT={todo:'doing',doing:'done',done:'todo'},SORD={doing:0,todo:1,done:2};
+let board=[],bErr='',bFlt='open',bEdit=null,bOff=null;
+const bTi=$('#bTi'),bBo=$('#bBo'),bK=$('#bK');
+function watchBoard(){bOff?.();bErr='';
+ bOff=onValue(ref(rtdb,'board'),s=>{bErr='';board=Object.entries(s.val()||{}).map(([id,p])=>({id,...p})).filter(p=>KIND[p.kind]&&STAT[p.status]&&typeof p.title==='string');
+  if(bEdit&&!board.some(p=>p.id===bEdit))resetB();if(tab==='board')renderBoard()},
+  e=>{console.error(e);board=[];bErr='게시판을 불러오지 못했습니다. Firebase 콘솔에서 데이터베이스 규칙(database.rules.json)을 새로 적용했는지 확인해 주세요.';if(tab==='board')renderBoard()})}
+const myUid=()=>auth.currentUser?.uid;
+const bDate=t=>{const d=new Date(t);return`${d.getFullYear()!==now.getFullYear()?d.getFullYear()+'년 ':''}${d.getMonth()+1}월 ${d.getDate()}일`};
+const post=p=>`<article class="post ${p.status}${p.id===bEdit?' ed':''}"><div class="ph"><span class="kd k-${p.kind}">${KIND[p.kind]}</span><b class="pt">${esc(p.title)}</b><button class="st s-${p.status}" data-st="${p.id}" title="눌러서 다음 상태로: ${STAT[SNEXT[p.status]]}">${STAT[p.status]}</button></div>${p.body?`<p class="pb">${esc(p.body)}</p>`:''}
+ <div class="pm"><span>${esc(p.name)} · ${bDate(p.created)}${p.updated?' · 수정됨':''}</span>${p.uid===myUid()?`<span class="acts"><button class="lnk" data-bed="${p.id}">수정</button><button class="lnk" data-bdel="${p.id}">삭제</button></span>`:''}</div></article>`;
+function renderBoard(){
+ const n={open:0,done:0,all:board.length};for(const p of board)n[p.status==='done'?'done':'open']++;
+ $('#bFlt').innerHTML=[['open','할 일'],['done','완료'],['all','전체']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${bFlt===k}">${l}<em>${n[k]}</em></button>`).join('');
+ const ls=board.filter(p=>bFlt==='all'||(bFlt==='done')===(p.status==='done')).sort((a,b)=>SORD[a.status]-SORD[b.status]||(b.created||0)-(a.created||0));
+ $('#bList').innerHTML=bErr?`<p class="empty">${bErr}</p>`:ls.length?ls.map(post).join(''):`<p class="empty">${bFlt==='done'?'아직 완료된 메모가 없습니다.':'메모가 없습니다. 위의 ‘새 메모 쓰기’로 수정할 점이나 변경점을 남겨 보세요.'}</p>`}
+function resetB(){bEdit=null;bTi.value='';bBo.value='';bK.value='fix';$('#bS').textContent='등록';$('#bX').hidden=true;$('#bWT').textContent='새 메모 쓰기'}
+$('#bFlt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){bFlt=b.dataset.f;renderBoard()}});
+$('#bX').onclick=()=>{resetB();$('#bW').open=false;renderBoard()};
+$('#bF').addEventListener('submit',async e=>{e.preventDefault();
+ const title=bTi.value.trim(),body=bBo.value.trim(),kind=bK.value;
+ if(!title){toast('제목을 입력해 주세요.');return bTi.focus()}
+ if(!online||!myUid())return toast('서버에 연결되지 않아 저장되지 않았습니다.');
+ const old=bEdit&&board.find(p=>p.id===bEdit),id=old?old.id:uid();
+ const v=old?{...strip(old),kind,title,body,updated:Date.now()}:{kind,title,body,status:'todo',uid:myUid(),name:me.name,created:Date.now()};
+ $('#bS').disabled=true;
+ try{await set(ref(rtdb,`board/${id}`),v);toast(old?'메모를 수정했습니다.':'메모를 올렸습니다.');resetB();if(old)$('#bW').open=false;
+  if(!old&&bFlt==='done')bFlt='open';renderBoard()}
+ catch(x){console.error(x);toast('메모를 저장하지 못했습니다. 데이터베이스 규칙을 확인해 주세요.')}
+ finally{$('#bS').disabled=false}});
+$('#bList').addEventListener('click',async e=>{const st=e.target.closest('[data-st]'),ed=e.target.closest('[data-bed]'),dl=e.target.closest('[data-bdel]');
+ const p=board.find(x=>x.id===(st||ed||dl)?.dataset[st?'st':ed?'bed':'bdel']);if(!p)return;
+ if(st){try{await update(ref(rtdb,`board/${p.id}`),{status:SNEXT[p.status]})}catch(x){console.error(x);toast('상태를 바꾸지 못했습니다.')}}
+ if(ed){bEdit=p.id;bK.value=p.kind;bTi.value=p.title;bBo.value=p.body||'';$('#bS').textContent='수정 저장';$('#bX').hidden=false;$('#bWT').textContent='메모 수정';
+  $('#bW').open=true;renderBoard();$('#bW').scrollIntoView({block:'start',behavior:'smooth'});bTi.focus({preventScroll:true})}
+ if(dl){if(!dl.dataset.arm){dl.dataset.arm=1;dl.textContent='정말 삭제';dl.style.color='var(--ink)';return}
+  try{await remove(ref(rtdb,`board/${p.id}`));if(bEdit===p.id)resetB();toast('메모를 삭제했습니다.')}catch(x){console.error(x);toast('메모를 삭제하지 못했습니다.')}}});
+
 /* ---------- 데이터 관리 ---------- */
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
 const stamp=()=>TODAY.replace(/-/g,'');
@@ -820,6 +907,7 @@ function render(){
  renderCal();
  if(tab==='settle')renderSettle();
  if(tab==='analysis')renderAna();
+ if(tab==='board')renderBoard();
  if(mDate)renderM();
 }
 /* ---------- 유저: [초기화면] 칸 선택 → [비밀번호 / 새 유저 등록] → [로딩] → [메인] ----------
@@ -947,6 +1035,7 @@ async function enter(slot){
   cur=MONTHS.includes(TODAY.slice(0,7))?TODAY.slice(0,7):MONTHS[0];sPer.value=cur;
   $('#uName').textContent=p.name;paintAv($('#uAv'),p,slot);$('#bPhotoDel').hidden=!okPhoto(p.photo);
   document.title=`${p.name}의 가계부`;
+  watchBoard();
   const t=wantTab||'calendar';wantTab=null;
   gate(null);go('Main/'+TABN[t]);showTab(t);
  }catch(x){console.error(x);if(me?.slot!==slot)return;
@@ -979,7 +1068,7 @@ $('#fPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
  try{await savePhoto(d);toast('프로필 사진을 바꿨습니다.')}catch(x){console.error(x);toast('사진을 저장하지 못했습니다. 데이터베이스 규칙을 확인해 주세요.')}};
 $('#bPhotoDel').onclick=async()=>{menu(false);if(!me)return;
  try{await savePhoto(null);toast('프로필 사진을 지웠습니다.')}catch(x){console.error(x);toast('사진을 지우지 못했습니다.')}};
-async function logout(){menu(false);if(mDate)closeM();online=false;ENT=REC='';db={entries:[],rec:[]};me=null;
+async function logout(){menu(false);if(mDate)closeM();online=false;bOff?.();bOff=null;board=[];resetB();$('#bW').open=false;ENT=REC='';db={entries:[],rec:[]};me=null;
  document.title='가계부';await signOut(auth).catch(()=>{})}
 $('#bLogout').onclick=async()=>{await logout();toLogin()};
 boot(true);
