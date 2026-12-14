@@ -2,7 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1b1b" media="(prefers-color-scheme: dark)">
 <title>가계부</title>
 <meta name="claude:search" content="최대 4명이 각자 비밀번호로 로그인해 따로 쓰는 가계부입니다(자동 로그인 지원). 달력, 결산, 분석 세 개의 탭으로 된 개인 가계부 프로그램입니다. 날짜를 눌러 근로소득, 기타소득, 고정지출, 공과금, 일반지출, 식비, 유류비, 생활비, 저축 아홉 가지 항목으로 금액을 기록하고, 월세·월급처럼 매달 같은 기록은 '매달 반복'으로 한 번만 입력하면 달력에 원색으로 표시되고, 월별·항목별 합계와 원형 그래프, 월별 추이, 절약 포인트가 자동으로 계산됩니다. 옅은 흑백 모노톤 화면에 항목만 원색으로 구분되는 가계부·용돈기입장입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
@@ -12,7 +14,9 @@
    PICTURE the month grid itself, coloured stickers showing the month's money flow
    COLOUR light monotone greys; the 9 category primaries are the only colour
    TYPE Pretendard (falls back to Malgun Gothic offline)
-   LAYOUT title + tabs on top; calendar fills the screen; on phone cells show colour bars */
+   LAYOUT title + tabs on top; calendar fills the screen; on phone cells show colour bars
+   PHONE (≤600px) app shell: the page never scrolls; header + bottom tab bar stay put,
+         each tab splits into views (segment / swipe cards) and only the view scrolls inside */
 :root{color-scheme:light dark;--bg:light-dark(#f3f3f2,#121212);--sf:light-dark(#ffffff,#1b1b1b);--sf2:light-dark(#ebebea,#262626);--we:light-dark(#f7f7f6,#171717);--ln:light-dark(#dededc,#323232);--ink:light-dark(#1a1a1a,#ececec);--mu:light-dark(#6b6b69,#9d9d9b);--hi:light-dark(#1a1a1a,#ececec)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -30,7 +34,7 @@ h3{font-size:16px;margin:0 0 10px}
 .tabs button[aria-selected=true]{background:var(--sf);color:var(--ink);box-shadow:0 1px 2px #0002}
 .tools{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
 .btn,button.b{border:1px solid var(--ln);background:var(--sf);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:14px;min-height:40px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.btn:hover,button.b:hover{background:var(--sf2)}
+@media(hover:hover){.btn:hover,button.b:hover{background:var(--sf2)}.day:not(.pad):hover{background:var(--sf2)}}
 button:focus-visible,select:focus-visible,input:focus-visible,.btn:focus-within{outline:2px solid var(--hi);outline-offset:2px}
 .pri{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important;font-weight:700}
 select,input{border:1px solid var(--ln);background:var(--sf);border-radius:8px;padding:8px 10px;font-size:16px;min-height:42px}
@@ -55,7 +59,6 @@ main{padding-bottom:60px}
 .day:nth-child(7n){border-right:0}
 .day.we{background:var(--we)}
 .day.pad{cursor:default;background:var(--bg)}
-.day:not(.pad):hover{background:var(--sf2)}
 .day:focus-visible{outline:2px solid var(--hi);outline-offset:-2px}
 .num{font-size:13px;font-weight:700;color:var(--mu);display:flex;justify-content:space-between}
 .day.td .num span:first-child{background:var(--ink);color:var(--bg);border-radius:20px;padding:0 7px}
@@ -171,16 +174,96 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
 .umenu hr{border:0;border-top:1px solid var(--ln);margin:4px 0}
 @media(max-width:600px){.slots{grid-template-columns:repeat(2,minmax(0,140px))}}
 @media(max-width:900px){.donuts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
+/* 폰 전용 요소 (넓은 화면에서는 숨김) */
+.mob,.seg,.fab,.dots,.tabs .ic,.mi.mob{display:none}
+.slides,.sl{display:contents}
+.ec{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:11px 12px;border-bottom:1px solid var(--ln);cursor:pointer}
+.ec:last-child{border-bottom:0}
+.ec:focus-visible{outline:2px solid var(--hi);outline-offset:-2px}
+.ec[disabled]{cursor:default;opacity:.55}
+.ec b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ec small{display:block;color:var(--mu);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ec .n{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ec .n.in{color:light-dark(#0039cc,#6f9bff)}
+.eg{background:var(--sf);border:1px solid var(--ln);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.eh{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:var(--mu);padding:6px 4px;font-variant-numeric:tabular-nums}
 @media(max-width:600px){
- h1{font-size:26px}.tools{margin-left:0}
- .day{min-height:64px;padding:4px 3px}
- .chip{font-size:0;height:6px;padding:0;border-radius:2px}
+ html{overscroll-behavior:none}
+ button,label,select,input,.day,.ec{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+ .mob{display:block}.mi.mob{display:block}
+ .dsk,.vh{display:none!important}
+ /* 앱 껍데기: 화면 높이에 고정, 페이지는 스크롤되지 않음 */
+ #app:not([hidden]){position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden}
+ .top{position:relative;flex:none;padding-top:env(safe-area-inset-top)}
+ .hd{flex-wrap:nowrap;padding-block:8px;gap:8px}
+ h1{font-size:22px}
+ .tools{margin-left:auto;flex-wrap:nowrap}
+ .tools>.b,.tools>.btn{display:none}
+ #uName{max-width:6em;overflow:hidden;text-overflow:ellipsis}
+ /* 하단 탭바 */
+ .tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;border-radius:0;background:var(--sf);border-top:1px solid var(--ln);padding:4px 8px env(safe-area-inset-bottom);gap:0}
+ .tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px;min-height:56px;font-size:12px;border-radius:10px}
+ .tabs button[aria-selected=true]{box-shadow:none;background:none;color:var(--ink)}
+ .tabs .ic{display:block;width:24px;height:24px}
+ main.wrap{width:100%;flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:0;margin-bottom:calc(65px + env(safe-area-inset-bottom))}
+ .tab{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding-bottom:16px}
+ .tab[hidden]{display:none}
+ .tab>*{flex:none}
+ /* 보기 전환 (달력|내역|반복, 요약|표|내역) */
+ .seg{display:flex;background:var(--sf2);border-radius:10px;padding:3px;gap:2px;margin-top:10px}
+ .seg button{flex:1;border:0;background:none;border-radius:8px;min-height:36px;font-size:14px;font-weight:600;color:var(--mu);cursor:pointer}
+ .seg button[aria-pressed=true]{background:var(--sf);color:var(--ink);box-shadow:0 1px 2px #0002}
+ .bar{margin:8px 0;flex-wrap:nowrap;gap:6px}
+ .bar .ttl{display:none}
+ .bar select{flex:1;padding-inline:8px}
+ .bar .b{padding-inline:10px}
+ h2{font-size:17px;margin:14px 0 8px}
+ h2 .cnt{display:block;font-size:13px;font-weight:400}
+ /* 달력: 남은 높이를 꽉 채움 */
+ .sum{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:8px}
+ .sum div{padding:6px 7px;border-radius:8px}
+ .sum small{font-size:11px}
+ .sum b{font-size:13px;letter-spacing:-.03em}
+ #t-calendar[data-view=cal]{overflow:hidden;padding-bottom:8px}
+ .cal{flex:1 1 auto;min-height:280px;display:flex;flex-direction:column}
+ .grid{flex:1;grid-auto-rows:minmax(0,1fr)}
+ .wk div{padding:4px}
+ .day{min-height:0;padding:4px 3px}
+ .chip{font-size:0;height:6px;padding:0;border-radius:2px;flex:none}
  .num span+span{display:none}
- .top{position:static}
- .more{font-size:11px}
- .donuts{grid-template-columns:minmax(0,1fr)}
+ .more{font-size:11px;line-height:1}
+ #t-calendar[data-view=list],#t-calendar[data-view=rec]{padding-bottom:88px}
+ /* + 버튼 */
+ .fab{display:none;position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:30px;line-height:1;align-items:center;justify-content:center;box-shadow:0 6px 18px #0004;z-index:9;cursor:pointer}
+ body[data-tab=calendar] .fab{display:flex}
+ .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+ /* 입력 창 → 아래에서 올라오는 시트 */
+ .ov{align-items:flex-end;padding:0;overflow:hidden}
+ .modal{width:100%;max-height:calc(100dvh - 24px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0;padding:8px 16px 0}
+ .modal::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--ln);margin:0 auto 8px}
+ .mh h2{font-size:20px}
+ .fb{position:sticky;bottom:0;background:var(--sf);padding:10px 0 calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--ln)}
+ .fb button{min-height:48px;justify-content:center;font-size:16px}
+ .catr{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .catr label{padding:8px;gap:6px;font-size:14px}
+ /* 분석: 카드를 좌우로 넘김 */
+ #t-analysis{overflow:hidden;padding-bottom:0}
+ .dots{display:flex;align-items:center;gap:2px;margin-bottom:6px}
+ .dots b{font-size:14px;margin-right:auto}
+ .dots button{width:16px;height:24px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+ .dots button::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ln)}
+ .dots button[aria-current=true]::before{background:var(--ink)}
+ .slides{display:flex;flex:1 1 auto;min-height:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;gap:16px}
+ .slides::-webkit-scrollbar{display:none}
+ .slides .donuts,.slides .cols{display:contents}
+ .sl{display:block;flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 16px}
+ .sl>h2:first-child,.sl>.finding:first-child{margin-top:4px}
+ .sl>.panel{margin-top:0}
+ .finding{font-size:22px}
+ .fig{height:min(320px,45dvh)}
  table{font-size:13px}th,td{padding:7px 5px}
  .row{grid-template-columns:5.5em minmax(0,1fr) auto}
+ .cols{gap:12px}
 }
 @media(prefers-reduced-motion:no-preference){.trk i{transition:width .35s ease}}
 </style>
@@ -235,9 +318,9 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
 <header class="top"><div class="wrap hd">
  <h1>가계부</h1>
  <nav class="tabs" role="tablist" id="tabs">
-  <button role="tab" data-tab="calendar" id="tb-calendar">달력</button>
-  <button role="tab" data-tab="settle" id="tb-settle">결산</button>
-  <button role="tab" data-tab="analysis" id="tb-analysis">분석</button>
+  <button role="tab" data-tab="calendar" id="tb-calendar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>달력</button>
+  <button role="tab" data-tab="settle" id="tb-settle"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8.5h6M9 12.5h6"/></svg>결산</button>
+  <button role="tab" data-tab="analysis" id="tb-analysis"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>분석</button>
  </nav>
  <div class="tools">
   <button class="b" id="bExp" title="모든 기록을 JSON 파일로 저장">백업 저장</button>
@@ -246,6 +329,10 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
   <div class="um">
    <button class="b" id="bUser" aria-haspopup="menu" aria-expanded="false" aria-controls="uMenu"><span class="who"><i id="uAv"></i><span id="uName"></span></span> ▾</button>
    <div class="umenu" id="uMenu" role="menu" hidden>
+    <button class="mi mob" data-proxy="bExp" role="menuitem">백업 저장</button>
+    <button class="mi mob" data-proxy="fImp" role="menuitem">백업 불러오기</button>
+    <button class="mi mob" data-proxy="bCsv" role="menuitem">엑셀(CSV)로 내보내기</button>
+    <hr class="mob">
     <button class="mi" id="bPhoto" role="menuitem">프로필 사진 변경</button>
     <button class="mi" id="bPhotoDel" role="menuitem">프로필 사진 삭제</button>
     <hr>
@@ -258,7 +345,8 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
 
 <main class="wrap">
 <!-- 1. 달력 -->
-<section class="tab" id="t-calendar" role="tabpanel" aria-labelledby="tb-calendar">
+<section class="tab" id="t-calendar" role="tabpanel" aria-labelledby="tb-calendar" data-view="cal">
+ <div class="seg" aria-label="보기"><button data-sv="cal">달력</button><button data-sv="list">내역</button><button data-sv="rec">반복</button></div>
  <div class="bar">
   <span class="ttl" id="calTtl"></span>
   <button class="b" id="prev" aria-label="이전 달">‹</button>
@@ -267,36 +355,40 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
   <button class="b" id="next" aria-label="다음 달">›</button>
   <button class="b" id="thisM">이번 달</button>
  </div>
- <div class="sum" id="calSum"></div>
- <div class="legend" id="calLeg"></div>
- <div class="cal">
+ <div class="sum" id="calSum" data-v="cal list"></div>
+ <div class="legend dsk" id="calLeg"></div>
+ <div class="cal" data-v="cal">
   <div class="wk"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
   <div class="grid" id="grid"></div>
  </div>
- <p class="mu">날짜를 누르면 그날의 기록을 추가·수정할 수 있습니다.</p>
- <h2>이 달의 내역</h2>
- <div class="scroll"><table id="calList"></table></div>
- <h2>매달 반복 항목 <span class="cnt">한 번 등록하면 매달 같은 날 자동으로 들어갑니다</span></h2>
- <div class="scroll"><table id="recList"></table></div>
+ <p class="mu dsk">날짜를 누르면 그날의 기록을 추가·수정할 수 있습니다.</p>
+ <h2 class="dsk">이 달의 내역</h2>
+ <div class="scroll dsk"><table id="calList"></table></div>
+ <div class="mob" id="calCards" data-v="list"></div>
+ <h2 data-v="rec">매달 반복 항목 <span class="cnt">한 번 등록하면 매달 같은 날 자동으로 들어갑니다</span></h2>
+ <div class="scroll dsk"><table id="recList"></table></div>
+ <div class="mob" id="recCards" data-v="rec"></div>
 </section>
 
 <!-- 2. 결산 -->
-<section class="tab" id="t-settle" role="tabpanel" aria-labelledby="tb-settle" hidden>
+<section class="tab" id="t-settle" role="tabpanel" aria-labelledby="tb-settle" hidden data-view="sum">
+ <div class="seg" aria-label="보기"><button data-sv="sum">요약</button><button data-sv="table">표</button><button data-sv="list">내역</button></div>
  <div class="bar">
   <span class="ttl">결산</span>
   <select id="sPer" aria-label="기간"></select>
  </div>
- <div class="panel">
+ <div class="panel" data-v="sum">
   <h3>항목 선택 <span class="cnt" id="sCnt"></span></h3>
   <div class="cpick" id="sPick"></div>
  </div>
  <div class="cols" style="margin-top:16px">
-  <div class="panel" id="sRes"></div>
-  <div><h3>자동 결산 <span class="cnt" id="sPerL"></span></h3><div class="scroll"><table id="sAll"></table></div></div>
+  <div class="panel" id="sRes" data-v="sum"></div>
+  <div data-v="table"><h3>자동 결산 <span class="cnt" id="sPerL"></span></h3><div class="scroll"><table id="sAll"></table></div></div>
  </div>
- <div id="sMonthly"></div>
- <h2>선택 항목 내역</h2>
- <div class="scroll"><table id="sList"></table></div>
+ <div id="sMonthly" data-v="table"></div>
+ <h2 class="dsk">선택 항목 내역</h2>
+ <div class="scroll dsk"><table id="sList"></table></div>
+ <div class="mob" id="sCards" data-v="list"></div>
 </section>
 
 <!-- 3. 분석 -->
@@ -305,25 +397,28 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
   <span class="ttl">분석</span>
   <select id="aM" aria-label="분석할 월"></select>
  </div>
- <p class="finding" id="aFind"></p>
- <div class="kpi" id="aKpi"></div>
+ <div class="dots" id="aDots"><b id="aSlT"></b></div>
+ <div class="slides" id="aSl">
+ <div class="sl" data-t="요약"><p class="finding" id="aFind"></p>
+ <div class="kpi" id="aKpi"></div></div>
  <div class="donuts">
-  <div class="panel dn"><h3>지출 구성</h3><div id="d1"></div></div>
-  <div class="panel dn"><h3>소득 배분 (어디로 갔나)</h3><div id="d2"></div></div>
-  <div class="panel dn"><h3>소득 구성</h3><div id="d3"></div></div>
+  <div class="sl" data-t="지출 구성"><div class="panel dn"><h3>지출 구성</h3><div id="d1"></div></div></div>
+  <div class="sl" data-t="소득 배분"><div class="panel dn"><h3>소득 배분 (어디로 갔나)</h3><div id="d2"></div></div></div>
+  <div class="sl" data-t="소득 구성"><div class="panel dn"><h3>소득 구성</h3><div id="d3"></div></div></div>
  </div>
- <h2>월별 추이 <span class="cnt">막대: 지출·저축 누적 / 선: 소득 (최근 12개월)</span></h2>
- <div class="panel"><div class="legend" id="trLeg"></div><div class="fig"><svg id="trend" role="img" aria-label="월별 소득, 지출, 저축 추이"></svg></div></div>
- <h2>절약 포인트</h2>
- <ul class="ins" id="aIns"></ul>
- <h2>항목별 월 추이</h2>
- <div class="scroll"><table id="aTbl"></table></div>
+ <div class="sl" data-t="월별 추이"><h2>월별 추이 <span class="cnt">막대: 지출·저축 누적 / 선: 소득 (최근 12개월)</span></h2>
+ <div class="panel"><div class="legend" id="trLeg"></div><div class="fig"><svg id="trend" role="img" aria-label="월별 소득, 지출, 저축 추이"></svg></div></div></div>
+ <div class="sl" data-t="절약 포인트"><h2>절약 포인트</h2>
+ <ul class="ins" id="aIns"></ul></div>
+ <div class="sl" data-t="항목별 월 추이"><h2>항목별 월 추이</h2>
+ <div class="scroll"><table id="aTbl"></table></div></div>
  <div class="cols" style="margin-top:16px">
-  <div class="panel"><h3>요일별 평균 지출</h3><div class="wbar" id="aWk"></div><p class="mu" style="margin:10px 0 0">고정지출·공과금·반복 항목·저축 제외 · 그 요일 하루 평균</p></div>
-  <div class="panel"><h3>자주 반복되는 지출 <span class="cnt">최근 3개월</span></h3><div class="scroll"><table id="aRep"></table></div></div>
+  <div class="sl" data-t="요일별 지출"><div class="panel"><h3>요일별 평균 지출</h3><div class="wbar" id="aWk"></div><p class="mu" style="margin:10px 0 0">고정지출·공과금·반복 항목·저축 제외 · 그 요일 하루 평균</p></div></div>
+  <div class="sl" data-t="자주 반복되는 지출"><div class="panel"><h3>자주 반복되는 지출 <span class="cnt">최근 3개월</span></h3><div class="scroll"><table id="aRep"></table></div></div></div>
  </div>
- <h2>이 달 가장 큰 지출 5건</h2>
- <div class="scroll"><table id="aTop"></table></div>
+ <div class="sl" data-t="큰 지출 5건"><h2>이 달 가장 큰 지출 5건</h2>
+ <div class="scroll"><table id="aTop"></table></div></div>
+ </div>
 </section>
 </main>
 
@@ -340,6 +435,7 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
   <div class="fb"><button type="submit" class="b pri" id="fS">추가</button><button type="button" class="b" id="fX" hidden>편집 취소</button></div>
  </form>
 </div></div>
+<button class="fab" id="fab" aria-label="오늘 기록 추가">+</button>
 </div><!-- #app -->
 <div class="toast" id="toast" hidden></div>
 
@@ -421,11 +517,28 @@ const sign=e=>CM[e.cat].t==='in'?'+':CM[e.cat].t==='out'?'−':'';
 const tag=k=>`<span class="tag">${sw(CM[k].c)}${k}</span>`;
 const RP='<span class="rp" title="매달 반복">반복</span>';
 const ruleOf=e=>e.rid&&db.rec.find(r=>r.id===e.rid);
+/* ---------- 폰 화면: 보기 전환, 카드 목록 ---------- */
+const PH=matchMedia('(max-width:600px)');
+function setView(sec,v){sec.dataset.view=v;
+ for(const b of sec.querySelectorAll('[data-sv]'))b.setAttribute('aria-pressed',b.dataset.sv===v);
+ for(const el of sec.querySelectorAll('[data-v]'))el.classList.toggle('vh',!el.dataset.v.split(' ').includes(v));
+ sec.scrollTop=0}
+for(const sec of document.querySelectorAll('.tab[data-view]')){setView(sec,sec.dataset.view);
+ sec.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(b)setView(sec,b.dataset.sv)})}
+const dayL=d=>{const t=new Date(d+'T00:00');return`${t.getMonth()+1}월 ${t.getDate()}일 (${WD[t.getDay()]})`};
+const amtC=e=>`<span class="n${CM[e.cat].t==='in'?' in':''}">${sign(e)}${won(e.amount)}</span>`;
+const ecard=(e,sub,on=true)=>`<button class="ec" data-ed="${e.id}"${on?'':' disabled'}>${sw(CM[e.cat].c)}<span><b>${esc(e.desc)||e.cat}${e.rid?RP:''}</b><small>${sub}</small></span>${amtC(e)}</button>`;
+// 날짜별로 묶은 카드 목록 (은행 앱의 거래내역처럼)
+function cardsByDay(list,empty){if(!list.length)return`<p class="empty">${empty}</p>`;
+ const g=[];for(const e of list){const l=g[g.length-1];if(l&&l.d===e.date)l.es.push(e);else g.push({d:e.date,es:[e]})}
+ return g.map(({d,es})=>{const o=es.filter(e=>CM[e.cat].t==='out').reduce((a,e)=>a+e.amount,0);
+  return`<div class="eh"><span>${d.slice(0,7)===cur?dayL(d):d.slice(0,4)+'년 '+dayL(d)}</span>${o?`<span>−${won(o)}</span>`:''}</div><div class="eg">${es.map(e=>ecard(e,e.cat+(e.note?' · '+esc(e.note):''))).join('')}</div>`}).join('')}
 
 /* ---------- 탭 ---------- */
 const TABS=['calendar','settle','analysis'];
 function showTab(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'calendar';
  for(const x of TABS){$('#t-'+x).hidden=x!==t;$('#tb-'+x).setAttribute('aria-selected',x===t)}
+ document.body.dataset.tab=t;
  render();}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)location.hash=b.dataset.tab});
 addEventListener('hashchange',showTab);
@@ -468,9 +581,13 @@ function renderCal(){
  $('#recList').innerHTML=rs.length?`<thead><tr><th>매월</th><th>항목</th><th class="n">금액</th><th>내용</th><th>기간</th><th></th></tr></thead><tbody>`+
   rs.map(r=>{const id=`r:${r.id}:${cur}`,on=r.start<=cur&&!r.skip[cur];return`<tr><td style="white-space:nowrap">${r.day}일</td><td>${tag(r.cat)}</td><td class="n">${sign(r)}${won(r.amount)}</td><td>${esc(r.desc)}</td><td style="white-space:nowrap">${ymL(r.start)}부터${r.end?` ${ymL(r.end)}까지`:''}${r.skip[cur]?' · 이 달 제외':''}</td><td>${on?`<button class="lnk" data-ed="${id}">수정</button>`:''}</td></tr>`}).join('')+'</tbody>'
   :`<tbody><tr><td class="empty">반복 항목이 없습니다. 기록을 추가할 때 ‘매달 반복’을 켜면 매달 자동으로 들어갑니다.</td></tr></tbody>`;
+ $('#calCards').innerHTML=cardsByDay(list,'이 달에는 아직 기록이 없습니다. 아래 + 버튼으로 첫 기록을 남겨 보세요.');
+ $('#recCards').innerHTML=rs.length?`<div class="eg">${rs.map(r=>{const on=r.start<=cur&&!r.skip[cur];
+  return ecard({...r,id:`r:${r.id}:${cur}`},`매월 ${r.day}일 · ${r.cat} · ${ymL(r.start)}부터${r.end?` ${ymL(r.end)}까지`:''}${r.skip[cur]?' · 이 달 제외':r.start>cur?' · 아직 시작 전':''}`,on)}).join('')}</div>`
+  :'<p class="empty">반복 항목이 없습니다. 기록을 추가할 때 ‘매달 반복’을 켜면 매달 자동으로 들어갑니다.</p>';
 }
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)openM(b.dataset.d)});
-for(const t of ['#calList','#recList'])$(t).addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(b){const x=allE().find(v=>v.id===b.dataset.ed);if(x)openM(x.date,x.id)}});
+for(const t of ['#calList','#recList','#calCards','#recCards','#sCards'])$(t).addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(b){const x=allE().find(v=>v.id===b.dataset.ed);if(x)openM(x.date,x.id)}});
 
 /* ---------- 입력 창 ---------- */
 let mDate=null,edit=null;
@@ -479,7 +596,7 @@ const syncR=()=>{const d=+fD.value.slice(8);$('#fRd').textContent=d?` — 매월
 fD.addEventListener('input',syncR);
 $('#fC').innerHTML=CATS.map((c,i)=>`<label style="--c:${c.c}"><input type="radio" name="cat" value="${c.k}" id="fc${i}">${sw(c.c)}${c.k}</label>`).join('');
 fA.addEventListener('input',()=>{const v=fA.value.replace(/\D/g,'').slice(0,12);fA.value=v?Number(v).toLocaleString('ko-KR'):''});
-function openM(d,id=null){mDate=d;$('#ov').hidden=false;resetF();if(id)startEdit(id);renderM();fA.focus()}
+function openM(d,id=null){mDate=d;$('#ov').hidden=false;$('.modal').scrollTop=0;resetF();if(id)startEdit(id);renderM();if(!PH.matches)fA.focus()}
 function closeM(){$('#ov').hidden=true;mDate=null;edit=null}
 function resetF(){edit=null;fD.value=mDate;fA.value='';fT.value='';fN.value='';fR.checked=false;syncR();$('#fS').textContent='추가';$('#fX').hidden=true;const c=document.querySelector('#fC input:checked');if(!c)document.querySelector('#fC input[value="생활비"]').checked=true}
 function startEdit(id){const e=allE().find(v=>v.id===id);if(!e)return;edit=id;fD.value=e.date;document.querySelector(`#fC input[value="${e.cat}"]`).checked=true;fA.value=won(e.amount);fT.value=e.desc;fN.value=e.note;fR.checked=!!e.rid;syncR();$('#fS').textContent=e.rid?'이 달부터 수정':'수정 저장';$('#fX').hidden=false}
@@ -491,7 +608,7 @@ function renderM(){
 // 반복 규칙: 이 달만 빼기(skip) / 이 달부터 끝내기(end)
 function stopR(r,ym){if(r.start>=ym){db.rec=db.rec.filter(v=>v!==r);delR(r.id)}else{r.end=addM(ym,-1);for(const k in r.skip)if(k>r.end)delete r.skip[k];putR(r)}}
 $('#mL').addEventListener('click',e=>{const ed=e.target.closest('[data-ed]'),dl=e.target.closest('[data-del]'),sk=e.target.closest('[data-skip]'),st=e.target.closest('[data-stop]');
- if(ed){startEdit(ed.dataset.ed);renderM();fA.focus()}
+ if(ed){startEdit(ed.dataset.ed);renderM();if(PH.matches)$('#fm').scrollIntoView({block:'start',behavior:'smooth'});else fA.focus()}
  if(sk||st){const x=allE().find(v=>v.id===(sk||st).dataset[sk?'skip':'stop']),r=x&&ruleOf(x);if(!r)return;const ym=x.date.slice(0,7);
   if(edit===x.id)resetF();
   if(sk){r.skip[ym]=true;putR(r);toast(`${ymL(ym)}만 반복에서 뺐습니다.`)}else{stopR(r,ym);toast(`${ymL(ym)}부터 ‘${r.desc||r.cat}’ 반복을 끝냈습니다.`)}
@@ -519,7 +636,8 @@ $('#fm').addEventListener('submit',e=>{e.preventDefault();
   else{newE();toast(`${ymL(from)}부터 반복을 끝내고 이 날 기록만 남겼습니다.`)}}
  else if(rep){db.entries=db.entries.filter(v=>v!==old);delE(old.id);newR();toast(`매월 ${day}일 반복 항목으로 바꿨습니다.`)}
  else{Object.assign(old,rec);putE(old);toast('수정했습니다.')}
- mDate=date;if(ym!==cur)cur=ym;resetF();render();fA.focus()});
+ mDate=date;if(ym!==cur)cur=ym;resetF();render();
+ if(PH.matches){document.activeElement?.blur();$('.modal').scrollTo({top:0,behavior:'smooth'})}else fA.focus()});
 
 /* ---------- 2. 결산 ---------- */
 let sSel=['생활비','유류비'];
@@ -548,6 +666,7 @@ function renderSettle(){
  let ms=[];if(p.length===4)ms=MONTHS.filter(m=>m.startsWith(p));else if(p==='all')ms=dataMonths();
  $('#sMonthly').innerHTML=ms.length&&sSel.length?`<h2>월별 내역 <span class="cnt">${perL(p)}</span></h2><div class="scroll"><table><thead><tr><th>월</th>${sSel.map(k=>`<th class="n">${k}</th>`).join('')}<th class="n">합계</th></tr></thead><tbody>${ms.map(m=>{const t=totals(inP(m)).t;return`<tr><td>${ymL(m)}</td>${sSel.map(k=>`<td class="n">${won(t[k])}</td>`).join('')}<td class="n"><b>${won(sSel.reduce((a,k)=>a+t[k],0))}</b></td></tr>`}).join('')}</tbody></table></div>`:'';
  const sl=sorted(list.filter(e=>sSel.includes(e.cat))).reverse();
+ $('#sCards').innerHTML=cardsByDay(sl.slice(0,300),sSel.length?'해당하는 기록이 없습니다.':'요약에서 항목을 1~5개 골라 주세요.');
  $('#sList').innerHTML=sl.length?`<thead><tr><th>날짜</th><th>항목</th><th class="n">금액</th><th>내용</th><th>비고</th></tr></thead><tbody>${sl.slice(0,300).map(e=>`<tr><td style="white-space:nowrap">${e.date.replace(/-/g,'.')}</td><td>${tag(e.cat)}</td><td class="n">${won(e.amount)}</td><td>${esc(e.desc)}</td><td>${esc(e.note)}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">해당하는 기록이 없습니다.</td></tr></tbody>';
 }
 
@@ -638,6 +757,24 @@ function renderAna(){
  const tp=inP(aCur).filter(e=>CM[e.cat].t==='out').sort((a,b)=>b.amount-a.amount).slice(0,5);
  $('#aTop').innerHTML=tp.length?`<thead><tr><th>날짜</th><th>항목</th><th class="n">금액</th><th>내용</th><th class="n">이 달 지출 중</th></tr></thead><tbody>${tp.map(e=>`<tr><td style="white-space:nowrap">${e.date.replace(/-/g,'.')}</td><td>${tag(e.cat)}</td><td class="n">${won(e.amount)}</td><td>${esc(e.desc)}</td><td class="n">${pct(e.amount,T.out)}%</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">데이터 없음</td></tr></tbody>';
 }
+
+/* 분석 카드 넘기기 (폰) */
+const aSl=$('#aSl'),SLD=[...aSl.querySelectorAll('.sl')];
+$('#aDots').insertAdjacentHTML('beforeend',SLD.map((x,i)=>`<button data-i="${i}" aria-label="${i+1}번째 카드: ${x.dataset.t}"></button>`).join(''));
+const slW=()=>aSl.clientWidth+16;
+function syncDots(){const i=Math.max(0,Math.min(SLD.length-1,Math.round(aSl.scrollLeft/slW())));
+ for(const b of $('#aDots').querySelectorAll('button'))b.setAttribute('aria-current',+b.dataset.i===i);
+ $('#aSlT').textContent=`${SLD[i].dataset.t} · ${i+1}/${SLD.length}`}
+aSl.addEventListener('scroll',syncDots,{passive:true});
+$('#aDots').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)aSl.scrollTo({left:+b.dataset.i*slW(),behavior:'smooth'})});
+syncDots();
+/* 달력 좌우로 밀어 달 넘기기 (폰) */
+{let sx=0,sy=0;const c=$('.cal');
+ c.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+ c.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)setCur(MONTHS[MONTHS.indexOf(cur)+(dx<0?1:-1)])},{passive:true})}
+/* + 버튼: 오늘(보고 있는 달이 다르면 그 달 1일)로 새 기록 */
+$('#fab').onclick=()=>openM(TODAY.slice(0,7)===cur?TODAY:`${cur}-01`);
 
 /* ---------- 데이터 관리 ---------- */
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
@@ -783,6 +920,8 @@ bUser.onclick=()=>menu(uMenu.hidden);
 addEventListener('click',e=>{if(!uMenu.hidden&&!e.target.closest('.um'))menu(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!uMenu.hidden){menu(false);bUser.focus()}});
 $('#bPhoto').onclick=()=>{menu(false);$('#fPhoto').click()};
+// 폰에서는 백업·CSV 버튼을 유저 메뉴 안으로
+for(const b of uMenu.querySelectorAll('[data-proxy]'))b.onclick=()=>{menu(false);$('#'+b.dataset.proxy).click()};
 // 가운데를 정사각형으로 잘라 192px JPEG로 줄인다 (보통 10~20KB)
 async function shrink(file){
  const img=await new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u});
