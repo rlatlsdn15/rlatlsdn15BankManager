@@ -279,7 +279,7 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
 </head>
 <body>
 <!-- 0-1. 초기화면: 유저 칸 4개 -->
-<section class="gate" id="gSlots">
+<section class="gate" id="gSlots" hidden>
  <h1>가계부</h1>
  <p class="lead" id="gLead">누구의 가계부를 열까요?</p>
  <div class="slots" id="slots"></div>
@@ -859,15 +859,19 @@ function renderSlots(wait=false){
 const firstUser=new Promise(r=>{const off=onAuthStateChanged(auth,u=>{off();r(u)})});
 let wantTab=null;// 자동 로그인으로 들어갈 때 열 탭 (…/Main/Settle 로 들어온 경우)
 async function boot(useAuto){
- wantTab=useAuto?urlTab():null;
- me=null;gate('gSlots');$('#gLead').textContent='누구의 가계부를 열까요?';renderSlots(true);
+ wantTab=useAuto?urlTab():null;me=null;
+ // 자동 로그인이 기억되어 있으면 유저 선택 화면을 거치지 않고 바로 로딩 화면으로 간다
+ const u=useAuto&&FB.apiKey?await firstUser:null;
+ if(u){$('#ldT').textContent='가계부';$('#ldS').textContent='서버에서 기록을 불러오고 있습니다';$('#ldSpin').hidden=false;$('#ldBtns').hidden=true;gate('gLoad')}
+ else{gate('gSlots');$('#gLead').textContent='누구의 가계부를 열까요?';renderSlots(true)}
  if(!FB.apiKey){$('#gLead').textContent='Firebase API 키가 설정되지 않았습니다. index.html의 FB 설정에 apiKey를 넣어 주세요.';return}
  try{const ps=await get(ref(rtdb,'profiles'));
   const v=ps.val()||{};profiles=Array.from({length:SLOTS},(_,i)=>okP(v[i])?v[i]:null);
- }catch(e){console.error(e);$('#gLead').textContent='서버에 연결하지 못했습니다. 연결을 확인하고 새로고침해 주세요.';return}
- const u=useAuto?await firstUser:null,i=u?profiles.findIndex(p=>p?.uid===u.uid):-1;
+ }catch(e){console.error(e);if(u)gate('gSlots');$('#gLead').textContent='서버에 연결하지 못했습니다. 연결을 확인하고 새로고침해 주세요.';return}
+ const i=u?profiles.findIndex(p=>p?.uid===u.uid):-1;
  if(i>=0)return enter(i);
  if(auth.currentUser)await signOut(auth).catch(()=>{});
+ if(u)gate('gSlots');// 기억된 유저가 지워졌으면 유저 선택으로
  renderSlots();
 }
 $('#slots').addEventListener('click',e=>{const b=e.target.closest('[data-slot]');if(!b)return;const i=+b.dataset.slot;profiles[i]?openPw(i):openReg(i)});
