@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>가계부</title>
-<meta name="claude:search" content="달력, 결산, 분석 세 개의 탭으로 된 개인 가계부 프로그램입니다. 날짜를 눌러 근로소득, 기타소득, 고정지출, 공과금, 일반지출, 식비, 유류비, 생활비, 저축 아홉 가지 항목으로 금액을 기록하고, 월세·월급처럼 매달 같은 기록은 '매달 반복'으로 한 번만 입력하면 달력에 원색으로 표시되고, 월별·항목별 합계와 원형 그래프, 월별 추이, 절약 포인트가 자동으로 계산됩니다. 옅은 흑백 모노톤 화면에 항목만 원색으로 구분되는 가계부·용돈기입장입니다.">
+<meta name="claude:search" content="최대 4명이 각자 비밀번호로 로그인해 따로 쓰는 가계부입니다(자동 로그인 지원). 달력, 결산, 분석 세 개의 탭으로 된 개인 가계부 프로그램입니다. 날짜를 눌러 근로소득, 기타소득, 고정지출, 공과금, 일반지출, 식비, 유류비, 생활비, 저축 아홉 가지 항목으로 금액을 기록하고, 월세·월급처럼 매달 같은 기록은 '매달 반복'으로 한 번만 입력하면 달력에 원색으로 표시되고, 월별·항목별 합계와 원형 그래프, 월별 추이, 절약 포인트가 자동으로 계산됩니다. 옅은 흑백 모노톤 화면에 항목만 원색으로 구분되는 가계부·용돈기입장입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* VOICE work: a quiet, exact household ledger
@@ -118,7 +118,7 @@ svg text{font-family:inherit}
 .acts{display:flex;flex-wrap:wrap;justify-content:flex-end}
 .rp{font-size:12px;font-weight:700;color:var(--mu);border:1px solid var(--ln);border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap}
 .chk{display:flex!important;align-items:center;gap:10px;border:1px solid var(--ln);border-radius:8px;padding:10px 12px;cursor:pointer;min-height:44px}
-.chk input{min-height:0;width:20px;height:20px;margin:0;accent-color:var(--ink)}
+.chk input{min-height:0;width:20px;height:20px;margin:0;accent-color:var(--ink);flex:none}
 .chk span{font-weight:400;color:var(--mu);font-size:13px}
 form{display:grid;gap:12px;border-top:1px solid var(--ln);padding-top:14px;margin-top:6px}
 form label{display:grid;gap:4px;font-size:14px;font-weight:600}
@@ -134,6 +134,35 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:90vw}
 .toast[hidden]{display:none}
 .wbar{display:grid;gap:6px}
+/* 유저 선택 · 로그인 · 로딩 */
+.gate{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 16px;text-align:center}
+.gate[hidden],#app[hidden],.fb[hidden]{display:none}
+.chk[hidden]{display:none!important}
+.gate h1{font-size:clamp(30px,5vw,44px);margin-bottom:8px}
+.gate .lead{color:var(--mu);margin:0 0 32px}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,150px));gap:clamp(12px,3vw,28px);justify-content:center;width:100%}
+.slot{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;border-radius:14px;padding:8px}
+.slot:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.av{width:100%;aspect-ratio:1;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:clamp(36px,7vw,56px);font-weight:800;color:#fff;transition:transform .15s}
+.slot:hover .av{transform:scale(1.04)}
+.slot.empty .av{background:var(--sf);border:2px dashed var(--ln);color:var(--mu);font-weight:300}
+.slot.wait .av{background:var(--sf2);border:0}
+.slot b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.slot.empty b{color:var(--mu);font-weight:600}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:28px 24px;width:min(380px,100%);display:grid;gap:14px;text-align:left}
+.card .av{width:88px;font-size:40px;margin:0 auto}
+.card h2{margin:0;text-align:center;font-size:22px}
+.card form{border:0;padding:0;margin:0}
+.card .pri{justify-content:center;min-height:46px;font-size:16px}
+.err{color:#E60012;font-size:14px;min-height:1.5em;margin:0}
+.lnks{display:flex;justify-content:space-between;flex-wrap:wrap}
+.spin{width:44px;height:44px;border:4px solid var(--sf2);border-top-color:var(--ink);border-radius:50%;animation:sp 0.8s linear infinite;margin-bottom:20px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ld p{margin:0}
+.ld .mu{margin-top:6px}
+.who{display:inline-flex;align-items:center;gap:8px}
+.who i{width:26px;height:26px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:13px;color:#fff}
+@media(max-width:600px){.slots{grid-template-columns:repeat(2,minmax(0,140px))}}
 @media(max-width:900px){.donuts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
  h1{font-size:26px}.tools{margin-left:0}
@@ -150,6 +179,53 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
 </style>
 </head>
 <body>
+<!-- 0-1. 초기화면: 유저 칸 4개 -->
+<section class="gate" id="gSlots">
+ <h1>가계부</h1>
+ <p class="lead" id="gLead">누구의 가계부를 열까요?</p>
+ <div class="slots" id="slots"></div>
+</section>
+<!-- 0-2. 등록된 유저: 비밀번호 입력 -->
+<section class="gate" id="gPw" hidden>
+ <div class="card">
+  <div class="av" id="pwAv"></div>
+  <h2 id="pwName"></h2>
+  <form id="pwF" novalidate>
+   <label>비밀번호<input type="password" id="pwI" autocomplete="current-password" maxlength="64"></label>
+   <label class="chk"><input type="checkbox" id="pwAuto"><div>자동 로그인<span> — 이 기기에서는 다음부터 바로 열립니다</span></div></label>
+   <p class="err" id="pwE" role="alert"></p>
+   <button type="submit" class="b pri" id="pwS">로그인</button>
+  </form>
+  <div class="lnks"><button class="lnk" data-back>← 유저 선택</button><button class="lnk" id="pwDel">유저 삭제</button></div>
+ </div>
+</section>
+<!-- 0-3. 빈 칸: 새로운 유저 등록 -->
+<section class="gate" id="gReg" hidden>
+ <div class="card">
+  <div class="av" id="rgAv">+</div>
+  <h2>새로운 유저 등록</h2>
+  <form id="rgF" novalidate>
+   <label>유저 이름<input id="rgN" maxlength="12" autocomplete="off" placeholder="예: 엄마, 민수"></label>
+   <label>비밀번호 <span class="mu" style="font-weight:400">4자 이상</span><input type="password" id="rgP" autocomplete="new-password" maxlength="64"></label>
+   <label>비밀번호 확인<input type="password" id="rgP2" autocomplete="new-password" maxlength="64"></label>
+   <label class="chk" id="rgLegW" hidden><input type="checkbox" id="rgLeg"><div>기존 기록 가져오기<span id="rgLegD"></span></div></label>
+   <label class="chk"><input type="checkbox" id="rgAuto"><div>자동 로그인<span> — 이 기기에서는 다음부터 바로 열립니다</span></div></label>
+   <p class="err" id="rgE" role="alert"></p>
+   <button type="submit" class="b pri" id="rgS">등록하고 시작</button>
+  </form>
+  <div class="lnks"><button class="lnk" data-back>← 유저 선택</button></div>
+ </div>
+</section>
+<!-- 0-4. 로딩화면: 서버에서 데이터 불러오기 -->
+<section class="gate ld" id="gLoad" hidden>
+ <div class="spin" id="ldSpin"></div>
+ <p><b id="ldT"></b></p>
+ <p class="mu" id="ldS">서버에서 기록을 불러오고 있습니다</p>
+ <div class="fb" id="ldBtns" hidden style="margin-top:20px"><button class="b pri" id="ldRetry">다시 시도</button><button class="b" data-back>유저 선택</button></div>
+</section>
+
+<!-- 1. 메인 화면 -->
+<div id="app" hidden>
 <header class="top"><div class="wrap hd">
  <h1>가계부</h1>
  <nav class="tabs" role="tablist" id="tabs">
@@ -161,6 +237,7 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
   <button class="b" id="bExp" title="모든 기록을 JSON 파일로 저장">백업 저장</button>
   <label class="btn" title="백업 JSON 파일에서 기록 복원">백업 불러오기<input type="file" id="fImp" accept=".json,application/json" hidden></label>
   <button class="b" id="bCsv" title="엑셀에서 열 수 있는 CSV 파일로 내보내기">엑셀(CSV)</button>
+  <button class="b" id="bUser" title="로그아웃하고 유저 선택 화면으로"><span class="who"><i id="uAv"></i><span id="uName"></span></span>· 유저 변경</button>
  </div>
 </div></header>
 
@@ -253,14 +330,20 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
   <div class="fb"><button type="submit" class="b pri" id="fS">추가</button><button type="button" class="b" id="fX" hidden>편집 취소</button></div>
  </form>
 </div></div>
+</div><!-- #app -->
 <div class="toast" id="toast" hidden></div>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js';
-import { getDatabase, ref, get, set, remove } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-database.js';
+import { getDatabase, ref, get, set, remove, runTransaction } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-database.js';
 const FB={databaseURL:'https://rlatlsdn15bankmanager-default-rtdb.firebaseio.com'};// 로그인 없이 RTDB만 쓰므로 주소만 필요
 const rtdb=getDatabase(initializeApp(FB));
-const ENT='gagyebu/entries',REC='gagyebu/recurring';
+/* 저장 구조
+   profiles/{0~3}             유저 칸: {name, salt, hash, created}
+   books/{0~3}/entries/{id}   그 유저의 기록
+   books/{0~3}/recurring/{id} 그 유저의 반복 항목
+   gagyebu/...                유저 기능 이전의 기록 (새 유저를 등록할 때 가져올 수 있음) */
+let ENT='',REC='';// 로그인한 유저의 경로
 const CATS=[
  {k:'근로소득',c:'#0047FF',t:'in'},
  {k:'기타소득',c:'#00B4E6',t:'in'},
@@ -289,7 +372,7 @@ const now=new Date(),TODAY=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(
 const sw=c=>`<span class="dot" style="background:${c}"></span>`;
 
 let db={entries:[],rec:[],sample:false};
-/* ---------- Realtime Database: gagyebu/entries/{id}, gagyebu/recurring/{id} ---------- */
+/* ---------- Realtime Database: books/{slot}/entries/{id}, books/{slot}/recurring/{id} ---------- */
 let online=false;
 const strip=e=>{const r={...e};delete r.id;return r};
 // 예시 데이터는 저장하지 않음. 실패해도 화면 기록은 남겨 두고 알림만.
@@ -587,11 +670,122 @@ function render(){
  if(t==='analysis')renderAna();
  if(mDate)renderM();
 }
-showTab();
-get(ref(rtdb,'gagyebu')).then(snap=>{online=true;const v=snap.val()||{},es=Object.entries(v.entries||{}).map(([id,e])=>({id,...e})).filter(e=>CM[e.cat]),
-  rs=Object.entries(v.recurring||{}).filter(([,r])=>okR(r)).map(([id,r])=>normR(id,r));
- db=es.length||rs.length?{entries:es,rec:rs,sample:false}:{...makeSample(),sample:true};aCur=null;render()})
- .catch(e=>{console.error(e);toast('서버에서 기록을 불러오지 못했습니다. 지금 입력하는 내용은 저장되지 않습니다.')});
+/* ---------- 유저: [초기화면] 칸 선택 → [비밀번호 / 새 유저 등록] → [로딩] → [메인] ---------- */
+const SLOTS=4,AVC=['#0047FF','#E60012','#00A040','#8A00E6'],AUTO='gagyebu.autoLogin';
+const GATES=['gSlots','gPw','gReg','gLoad'];
+let profiles=Array(SLOTS).fill(null),legacy=null,me=null,pick=null;
+const okP=p=>p&&typeof p.name==='string'&&typeof p.salt==='string'&&typeof p.hash==='string';
+const ini=n=>Array.from(String(n||'').trim())[0]||'+';
+function gate(id){for(const g of GATES)$('#'+g).hidden=g!==id;$('#app').hidden=id!==null;scrollTo(0,0)}
+const err=(id,m)=>{$('#'+id).textContent=m};
+// 비밀번호는 그대로 저장하지 않고 PBKDF2(SHA-256)로 만든 값만 저장한다
+const enc=new TextEncoder();
+async function derive(pw,salt){
+ if(!crypto?.subtle)throw new Error('no-subtle');
+ const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+ const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:100000,hash:'SHA-256'},k,256);
+ return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+// 자동 로그인: 이 기기에만 {칸, 비밀번호 해시}를 기억한다. 비밀번호가 바뀌거나 유저가 지워지면 맞지 않아 풀린다.
+const readAuto=()=>{try{const a=JSON.parse(localStorage.getItem(AUTO));return a&&Number.isInteger(a.slot)&&typeof a.hash==='string'?a:null}catch{return null}};
+const saveAuto=(slot,hash)=>{try{localStorage.setItem(AUTO,JSON.stringify({slot,hash}))}catch{}};
+const clearAuto=()=>{try{localStorage.removeItem(AUTO)}catch{}};
+
+function renderSlots(wait=false){
+ $('#slots').innerHTML=profiles.map((p,i)=>wait?`<div class="slot wait" aria-hidden="true"><span class="av"></span><b>&nbsp;</b></div>`
+  :p?`<button class="slot" data-slot="${i}"><span class="av" style="background:${AVC[i]}">${esc(ini(p.name))}</span><b>${esc(p.name)}</b></button>`
+  :`<button class="slot empty" data-slot="${i}" aria-label="빈 칸 ${i+1}: 새로운 유저 등록"><span class="av">+</span><b>새 유저</b></button>`).join('')}
+
+async function boot(useAuto){
+ me=null;gate('gSlots');$('#gLead').textContent='누구의 가계부를 열까요?';renderSlots(true);
+ try{const [ps,lg]=await Promise.all([get(ref(rtdb,'profiles')),get(ref(rtdb,'gagyebu'))]);
+  const v=ps.val()||{};profiles=Array.from({length:SLOTS},(_,i)=>okP(v[i])?v[i]:null);
+  const g=lg.val()||{},n=Object.keys(g.entries||{}).length+Object.keys(g.recurring||{}).length;
+  legacy=n&&g.migratedTo==null?{n,entries:g.entries||{},recurring:g.recurring||{}}:null;
+ }catch(e){console.error(e);$('#gLead').textContent='서버에 연결하지 못했습니다. 연결을 확인하고 새로고침해 주세요.';return}
+ const a=useAuto&&readAuto();
+ if(a&&profiles[a.slot]?.hash===a.hash)return enter(a.slot);
+ if(a)clearAuto();
+ renderSlots();
+}
+$('#slots').addEventListener('click',e=>{const b=e.target.closest('[data-slot]');if(!b)return;const i=+b.dataset.slot;profiles[i]?openPw(i):openReg(i)});
+for(const b of document.querySelectorAll('[data-back]'))b.onclick=()=>boot(false);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&(!$('#gPw').hidden||!$('#gReg').hidden))boot(false)});
+
+/* 등록된 유저 → 비밀번호 */
+const pwDel=$('#pwDel');
+function openPw(i){pick=i;const p=profiles[i];
+ $('#pwAv').textContent=ini(p.name);$('#pwAv').style.background=AVC[i];$('#pwName').textContent=p.name;
+ $('#pwI').value='';$('#pwAuto').checked=false;err('pwE','');pwDel.textContent='유저 삭제';delete pwDel.dataset.arm;
+ gate('gPw');$('#pwI').focus()}
+// 서버의 최신 값과 비교한다 (다른 기기에서 지워졌거나 바뀌었을 수 있음)
+async function checkPw(){const pw=$('#pwI').value;if(!pw){err('pwE','비밀번호를 입력해 주세요.');$('#pwI').focus();return null}
+ const cur=(await get(ref(rtdb,`profiles/${pick}`))).val();
+ if(!okP(cur)){toast('이미 삭제된 유저입니다.');boot(false);return null}
+ profiles[pick]=cur;const h=await derive(pw,cur.salt);
+ if(h!==cur.hash){err('pwE','비밀번호가 맞지 않습니다.');$('#pwI').select();return null}
+ return h}
+const failMsg=e=>e?.message==='no-subtle'?'이 브라우저 환경에서는 암호화를 쓸 수 없습니다. https 주소로 열어 주세요.':'서버에 연결하지 못했습니다. 다시 시도해 주세요.';
+$('#pwF').addEventListener('submit',async e=>{e.preventDefault();err('pwE','');$('#pwS').disabled=true;
+ try{const h=await checkPw();if(!h)return;
+  if($('#pwAuto').checked)saveAuto(pick,h);else clearAuto();
+  enter(pick)}catch(x){console.error(x);err('pwE',failMsg(x))}finally{$('#pwS').disabled=false}});
+pwDel.onclick=async()=>{err('pwE','');
+ if(!pwDel.dataset.arm){pwDel.dataset.arm=1;pwDel.textContent='정말 삭제 (모든 기록이 지워집니다)';pwDel.style.color='#E60012';err('pwE','삭제하려면 비밀번호를 입력하고 한 번 더 누르세요.');return}
+ pwDel.disabled=true;
+ try{if(!await checkPw())return;
+  await remove(ref(rtdb,`books/${pick}`));await remove(ref(rtdb,`profiles/${pick}`));
+  if(readAuto()?.slot===pick)clearAuto();
+  toast(`‘${profiles[pick].name}’ 유저와 기록을 삭제했습니다.`);boot(false)}
+ catch(x){console.error(x);err('pwE',failMsg(x))}finally{pwDel.disabled=false}};
+
+/* 빈 칸 → 새로운 유저 등록 */
+const rgN=$('#rgN');
+function openReg(i){pick=i;
+ rgN.value='';$('#rgP').value='';$('#rgP2').value='';$('#rgAuto').checked=false;err('rgE','');
+ $('#rgAv').textContent='+';$('#rgAv').style.background=AVC[i];
+ $('#rgLegW').hidden=!legacy;
+ if(legacy){$('#rgLegD').textContent=` — 유저 기능 전에 쓰던 기록 ${legacy.n}건을 이 유저의 가계부로 옮깁니다`;$('#rgLeg').checked=!profiles.some(Boolean)}
+ gate('gReg');rgN.focus()}
+rgN.addEventListener('input',()=>$('#rgAv').textContent=ini(rgN.value));
+$('#rgF').addEventListener('submit',async e=>{e.preventDefault();err('rgE','');
+ const name=rgN.value.trim(),pw=$('#rgP').value,pw2=$('#rgP2').value;
+ const bad=!name?['rgN','유저 이름을 입력해 주세요.']:profiles.some(p=>p&&p.name===name)?['rgN','같은 이름의 유저가 이미 있습니다.']
+  :pw.length<4?['rgP','비밀번호는 4자 이상이어야 합니다.']:pw!==pw2?['rgP2','비밀번호 확인이 일치하지 않습니다.']:null;
+ if(bad){err('rgE',bad[1]);$('#'+bad[0]).focus();return}
+ $('#rgS').disabled=true;
+ try{const salt=uid()+uid(),hash=await derive(pw,salt),prof={name,salt,hash,created:Date.now()};
+  // 같은 칸을 다른 기기에서 동시에 등록하지 못하도록 비어 있을 때만 쓴다
+  const r=await runTransaction(ref(rtdb,`profiles/${pick}`),c=>c?undefined:prof);
+  if(!r.committed){toast('그 사이 다른 기기에서 이 칸에 유저가 등록되었습니다.');return boot(false)}
+  profiles[pick]=prof;
+  const mv=legacy&&$('#rgLeg').checked;
+  await set(ref(rtdb,`books/${pick}`),mv?{entries:legacy.entries,recurring:legacy.recurring}:null);
+  if(mv){await set(ref(rtdb,'gagyebu/migratedTo'),pick);legacy=null}
+  if($('#rgAuto').checked)saveAuto(pick,hash);else clearAuto();
+  enter(pick)}catch(x){console.error(x);err('rgE',failMsg(x))}finally{$('#rgS').disabled=false}});
+
+/* 로딩 → 메인 */
+async function enter(slot){
+ const p=profiles[slot];me={slot,name:p.name};ENT=`books/${slot}/entries`;REC=`books/${slot}/recurring`;
+ $('#ldT').textContent=`${p.name}님의 가계부`;$('#ldS').textContent='서버에서 기록을 불러오고 있습니다';$('#ldSpin').hidden=false;$('#ldBtns').hidden=true;
+ gate('gLoad');const t0=Date.now();
+ try{const v=(await get(ref(rtdb,`books/${slot}`))).val()||{};
+  await new Promise(r=>setTimeout(r,Math.max(0,600-(Date.now()-t0))));// 로딩 화면이 깜빡이고 사라지지 않게
+  if(me?.slot!==slot)return;// 그 사이 유저 선택으로 돌아감
+  const es=Object.entries(v.entries||{}).map(([id,e])=>({id,...e})).filter(e=>CM[e.cat]),
+   rs=Object.entries(v.recurring||{}).filter(([,r])=>okR(r)).map(([id,r])=>normR(id,r));
+  online=true;db=es.length||rs.length?{entries:es,rec:rs,sample:false}:{...makeSample(),sample:true};aCur=null;
+  cur=MONTHS.includes(TODAY.slice(0,7))?TODAY.slice(0,7):MONTHS[0];sPer.value=cur;
+  $('#uName').textContent=p.name;$('#uAv').textContent=ini(p.name);$('#uAv').style.background=AVC[slot];
+  document.title=`${p.name}의 가계부`;
+  gate(null);showTab();
+ }catch(x){console.error(x);if(me?.slot!==slot)return;
+  $('#ldSpin').hidden=true;$('#ldS').textContent='서버에서 기록을 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.';$('#ldBtns').hidden=false}
+}
+$('#ldRetry').onclick=()=>me&&enter(me.slot);
+$('#bUser').onclick=()=>{clearAuto();if(mDate)closeM();online=false;ENT=REC='';db={entries:[],rec:[],sample:false};
+ document.title='가계부';history.replaceState(null,'',location.pathname+location.search);boot(false)};
+boot(true);
 </script>
 </body>
 </html>

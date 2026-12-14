@@ -1,5 +1,7 @@
 {
   "rules": {
-    "gagyebu": { ".read": true, ".write": true }
+    "gagyebu": { ".read": true, ".write": true },
+    "profiles": { ".read": true, ".write": true },
+    "books": { ".read": true, ".write": true }
   }
 }
