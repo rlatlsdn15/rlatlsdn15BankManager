@@ -544,13 +544,29 @@ function cardsByDay(list,empty){if(!list.length)return`<p class="empty">${empty}
   return`<div class="eh"><span>${d.slice(0,7)===cur?dayL(d):d.slice(0,4)+'년 '+dayL(d)}</span>${o?`<span>−${won(o)}</span>`:''}</div><div class="eg">${es.map(e=>ecard(e,e.cat+(e.note?' · '+esc(e.note):''))).join('')}</div>`}).join('')}
 
 /* ---------- 탭 ---------- */
-const TABS=['calendar','settle','analysis'];
-function showTab(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'calendar';
- for(const x of TABS){$('#t-'+x).hidden=x!==t;$('#tb-'+x).setAttribute('aria-selected',x===t)}
- document.body.dataset.tab=t;
+const TABS=['calendar','settle','analysis'],TABN={calendar:'Calendar',settle:'Settle',analysis:'Analysis'};
+let tab='calendar';
+function showTab(t){tab=TABS.includes(t)?t:'calendar';
+ for(const x of TABS){$('#t-'+x).hidden=x!==tab;$('#tb-'+x).setAttribute('aria-selected',x===tab)}
+ document.body.dataset.tab=tab;
  render();}
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)location.hash=b.dataset.tab});
-addEventListener('hashchange',showTab);
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b||b.dataset.tab===tab)return;
+ go('Main/'+TABN[b.dataset.tab],true);showTab(b.dataset.tab)});
+
+/* ---------- 주소(화면마다 다른 URL) ----------
+   …/Login(유저 선택) · …/Password · …/Register · …/Loading · …/Main/Calendar|Settle|Analysis
+   파일은 index.html 하나이고 주소만 History API로 바꾼다. 이 주소로 바로 들어오거나 새로고침하면
+   정적 호스팅(GitHub Pages)이 404.html을 보여 주고, 404.html이 index.html?r=경로 로 돌려보낸다. */
+const BASE=new URL('.',document.querySelector('link[rel=manifest]').href).pathname;// 앱이 놓인 폴더 (예: /rlatlsdn15BankManager/)
+const ROUTE={gSlots:'Login',gPw:'Password',gReg:'Register',gLoad:'Loading'};
+const path=()=>{const p=location.pathname;return(p.startsWith(BASE)?p.slice(BASE.length):'').replace(/^index\.html$/,'').toLowerCase().split('/').filter(Boolean)};
+const urlTab=()=>{const s=path();return s[0]==='main'&&TABS.includes(s[1])?s[1]:'calendar'};
+// push: 뒤로 가기로 돌아올 수 있게 기록을 남긴다(state.d = 유저 선택 화면에서 몇 번 들어왔는지)
+function go(route,push){const u=BASE+route;
+ try{if(push)history.pushState({d:(history.state?.d||0)+1},'',u);else if(location.pathname!==u||location.search||location.hash)history.replaceState(history.state,'',u)}catch{}}
+{const q=new URLSearchParams(location.search),r=q.get('r'),h=location.hash.slice(1);
+ if(r!==null&&/^[\w/-]*$/.test(r))history.replaceState(null,'',BASE+r.replace(/^\/+/,''));// 404.html에서 넘어옴
+ if(TABS.includes(h))history.replaceState(null,'',BASE+'Main/'+TABN[h]);}// 예전 …#settle 주소
 
 /* ---------- 1. 달력 ---------- */
 let cur=MONTHS.includes(TODAY.slice(0,7))?TODAY.slice(0,7):MONTHS[0];
@@ -801,10 +817,9 @@ $('#fImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
 
 function render(){
  EX=null;
- const t=location.hash.slice(1);
  renderCal();
- if(t==='settle')renderSettle();
- if(t==='analysis')renderAna();
+ if(tab==='settle')renderSettle();
+ if(tab==='analysis')renderAna();
  if(mDate)renderM();
 }
 /* ---------- 유저: [초기화면] 칸 선택 → [비밀번호 / 새 유저 등록] → [로딩] → [메인] ----------
@@ -820,7 +835,10 @@ const ini=n=>Array.from(String(n||'').trim())[0]||'+';
 const okPhoto=v=>typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<60000;
 const avBg=(p,i)=>okPhoto(p?.photo)?`background-image:url('${p.photo}');background-color:var(--sf2)`:`background:${AVC[i]}`;
 function paintAv(el,p,i){el.style.cssText=avBg(p,i);el.textContent=okPhoto(p?.photo)?'':ini(p?.name)}
-function gate(id){for(const g of GATES)$('#'+g).hidden=g!==id;$('#app').hidden=id!==null;scrollTo(0,0)}
+function gate(id){for(const g of GATES)$('#'+g).hidden=g!==id;$('#app').hidden=id!==null;scrollTo(0,0);
+ if(id)go(ROUTE[id],(id==='gPw'||id==='gReg')&&!history.state?.d)}// 로딩은 기록에 남기지 않는다(주소만 바꿈)
+// 유저 선택으로 돌아가기: 들어온 만큼 브라우저 기록을 되돌린다(뒤로 가기와 같은 길) → popstate가 boot
+function toLogin(){const d=history.state?.d;d?history.go(-d):boot(false)}
 const err=(id,m)=>{$('#'+id).textContent=m};
 const authMsg=e=>{const c=e?.code||'';console.error(e);
  return c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found'?'비밀번호가 맞지 않습니다.'
@@ -839,7 +857,9 @@ function renderSlots(wait=false){
 
 // 처음 한 번: Firebase가 기억하고 있는 로그인(자동 로그인)이 있는지 확인
 const firstUser=new Promise(r=>{const off=onAuthStateChanged(auth,u=>{off();r(u)})});
+let wantTab=null;// 자동 로그인으로 들어갈 때 열 탭 (…/Main/Settle 로 들어온 경우)
 async function boot(useAuto){
+ wantTab=useAuto?urlTab():null;
  me=null;gate('gSlots');$('#gLead').textContent='누구의 가계부를 열까요?';renderSlots(true);
  if(!FB.apiKey){$('#gLead').textContent='Firebase API 키가 설정되지 않았습니다. index.html의 FB 설정에 apiKey를 넣어 주세요.';return}
  try{const ps=await get(ref(rtdb,'profiles'));
@@ -851,8 +871,14 @@ async function boot(useAuto){
  renderSlots();
 }
 $('#slots').addEventListener('click',e=>{const b=e.target.closest('[data-slot]');if(!b)return;const i=+b.dataset.slot;profiles[i]?openPw(i):openReg(i)});
-for(const b of document.querySelectorAll('[data-back]'))b.onclick=()=>boot(false);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&(!$('#gPw').hidden||!$('#gReg').hidden))boot(false)});
+for(const b of document.querySelectorAll('[data-back]'))b.onclick=toLogin;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&(!$('#gPw').hidden||!$('#gReg').hidden))toLogin()});
+// 브라우저(폰)의 뒤로·앞으로 가기
+addEventListener('popstate',async()=>{const r=path()[0]||'login',inApp=me&&!$('#app').hidden;
+ if(inApp&&r==='main')return showTab(urlTab());
+ if(inApp){await logout();toast('로그아웃했습니다.')}// 메인에서 유저 선택까지 뒤로 가면 로그아웃
+ else if(r==='login'&&!$('#gSlots').hidden)return;
+ boot(false)});
 // 자동 로그인을 켜면 브라우저를 닫아도 기억(local), 끄면 이 탭을 닫을 때까지만(session)
 const persist0=on=>setPersistence(auth,on?browserLocalPersistence:browserSessionPersistence);
 
@@ -917,7 +943,8 @@ async function enter(slot){
   cur=MONTHS.includes(TODAY.slice(0,7))?TODAY.slice(0,7):MONTHS[0];sPer.value=cur;
   $('#uName').textContent=p.name;paintAv($('#uAv'),p,slot);$('#bPhotoDel').hidden=!okPhoto(p.photo);
   document.title=`${p.name}의 가계부`;
-  gate(null);showTab();
+  const t=wantTab||'calendar';wantTab=null;
+  gate(null);go('Main/'+TABN[t]);showTab(t);
  }catch(x){console.error(x);if(me?.slot!==slot)return;
   $('#ldSpin').hidden=true;$('#ldS').textContent='서버에서 기록을 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.';$('#ldBtns').hidden=false}
 }
@@ -948,9 +975,9 @@ $('#fPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
  try{await savePhoto(d);toast('프로필 사진을 바꿨습니다.')}catch(x){console.error(x);toast('사진을 저장하지 못했습니다. 데이터베이스 규칙을 확인해 주세요.')}};
 $('#bPhotoDel').onclick=async()=>{menu(false);if(!me)return;
  try{await savePhoto(null);toast('프로필 사진을 지웠습니다.')}catch(x){console.error(x);toast('사진을 지우지 못했습니다.')}};
-$('#bLogout').onclick=async()=>{menu(false);if(mDate)closeM();online=false;ENT=REC='';db={entries:[],rec:[]};
- document.title='가계부';history.replaceState(null,'',location.pathname+location.search);
- await signOut(auth).catch(()=>{});boot(false)};
+async function logout(){menu(false);if(mDate)closeM();online=false;ENT=REC='';db={entries:[],rec:[]};me=null;
+ document.title='가계부';await signOut(auth).catch(()=>{})}
+$('#bLogout').onclick=async()=>{await logout();toLogin()};
 boot(true);
 </script>
 </body>

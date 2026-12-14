@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가계부</title>
+<script>
+// 가계부는 index.html 하나로 된 앱이라 …/Login, …/Main/Settle 같은 주소에는 실제 파일이 없다.
+// 그런 주소로 바로 들어오거나 새로고침하면 정적 호스팅(GitHub Pages)이 이 파일을 보여 준다.
+// 화면 이름이 나오는 곳 앞까지를 앱 위치로 보고 index.html?r=나머지 로 넘기면, index.html이 주소를 되살린다.
+(function(){
+ var s=location.pathname.split('/'),R=/^(login|password|register|loading|main)$/i,i=-1;
+ for(var k=0;k<s.length;k++)if(R.test(s[k])){i=k;break}
+ if(i<0)return;
+ location.replace(s.slice(0,i).join('/')+'/?r='+encodeURIComponent(s.slice(i).join('/')));
+})();
+</script>
+<style>body{font-family:system-ui,sans-serif;background:#f3f3f2;color:#1b1b1b;display:grid;place-items:center;min-height:100vh;margin:0}a{color:#0047FF}</style>
+</head>
+<body><p>페이지를 찾을 수 없습니다. <a href="./">가계부로 가기</a></p></body>
+</html>
