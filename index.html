@@ -208,7 +208,6 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
    <label>유저 이름<input id="rgN" maxlength="12" autocomplete="off" placeholder="예: 엄마, 민수"></label>
    <label>비밀번호 <span class="mu" style="font-weight:400">6자 이상</span><input type="password" id="rgP" autocomplete="new-password" maxlength="64"></label>
    <label>비밀번호 확인<input type="password" id="rgP2" autocomplete="new-password" maxlength="64"></label>
-   <label class="chk" id="rgLegW" hidden><input type="checkbox" id="rgLeg"><div>기존 기록 가져오기<span> — 유저 기능 전에 쓰던 기록을 이 유저의 가계부로 옮깁니다</span></div></label>
    <label class="chk"><input type="checkbox" id="rgAuto"><div>자동 로그인<span> — 이 기기에서는 다음부터 바로 열립니다</span></div></label>
    <p class="err" id="rgE" role="alert"></p>
    <button type="submit" class="b pri" id="rgS">등록하고 시작</button>
@@ -350,8 +349,7 @@ const fbApp=initializeApp(FB),rtdb=getDatabase(fbApp),auth=getAuth(fbApp);
 /* 저장 구조
    profiles/{0~3}               유저 칸: {name, email, uid, created} (누구나 읽기, 본인만 쓰기)
    books/{uid}/entries/{id}     그 유저의 기록 (본인만 읽고 쓰기)
-   books/{uid}/recurring/{id}   그 유저의 반복 항목
-   gagyebu/...                  유저 기능 이전의 기록 (첫 유저를 등록할 때 옮기고 비움) */
+   books/{uid}/recurring/{id}   그 유저의 반복 항목 */
 let ENT='',REC='';// 로그인한 유저의 경로
 const CATS=[
  {k:'근로소득',c:'#0047FF',t:'in'},
@@ -685,7 +683,7 @@ function render(){
    데이터베이스 규칙이 books/{uid}를 본인만 읽고 쓰게 막는다 (database.rules.json). */
 const SLOTS=4,AVC=['#0047FF','#E60012','#00A040','#8A00E6'],PWMIN=6;
 const GATES=['gSlots','gPw','gReg','gLoad'];
-let profiles=Array(SLOTS).fill(null),me=null,pick=null,legacyOpen=false;
+let profiles=Array(SLOTS).fill(null),me=null,pick=null;
 const okP=p=>p&&typeof p.name==='string'&&typeof p.email==='string'&&typeof p.uid==='string';
 const ini=n=>Array.from(String(n||'').trim())[0]||'+';
 function gate(id){for(const g of GATES)$('#'+g).hidden=g!==id;$('#app').hidden=id!==null;scrollTo(0,0)}
@@ -710,9 +708,8 @@ const firstUser=new Promise(r=>{const off=onAuthStateChanged(auth,u=>{off();r(u)
 async function boot(useAuto){
  me=null;gate('gSlots');$('#gLead').textContent='누구의 가계부를 열까요?';renderSlots(true);
  if(!FB.apiKey){$('#gLead').textContent='Firebase API 키가 설정되지 않았습니다. index.html의 FB 설정에 apiKey를 넣어 주세요.';return}
- try{const [ps,mg]=await Promise.all([get(ref(rtdb,'profiles')),get(ref(rtdb,'gagyebu/migratedTo'))]);
+ try{const ps=await get(ref(rtdb,'profiles'));
   const v=ps.val()||{};profiles=Array.from({length:SLOTS},(_,i)=>okP(v[i])?v[i]:null);
-  legacyOpen=mg.val()==null;
  }catch(e){console.error(e);$('#gLead').textContent='서버에 연결하지 못했습니다. 연결을 확인하고 새로고침해 주세요.';return}
  const u=useAuto?await firstUser:null,i=u?profiles.findIndex(p=>p?.uid===u.uid):-1;
  if(i>=0)return enter(i);
@@ -752,7 +749,6 @@ const rgN=$('#rgN');
 function openReg(i){pick=i;
  rgN.value='';$('#rgP').value='';$('#rgP2').value='';$('#rgAuto').checked=false;err('rgE','');
  $('#rgAv').textContent='+';$('#rgAv').style.background=AVC[i];
- $('#rgLegW').hidden=!legacyOpen;$('#rgLeg').checked=legacyOpen&&!profiles.some(Boolean);
  gate('gReg');rgN.focus()}
 rgN.addEventListener('input',()=>$('#rgAv').textContent=ini(rgN.value));
 $('#rgF').addEventListener('submit',async e=>{e.preventDefault();err('rgE','');
@@ -768,11 +764,6 @@ $('#rgF').addEventListener('submit',async e=>{e.preventDefault();err('rgE','');
   const r=await runTransaction(ref(rtdb,`profiles/${pick}`),c=>okP(c)?undefined:prof);
   if(!r.committed){await deleteUser(u).catch(()=>{});u=null;toast('그 사이 다른 기기에서 이 칸에 유저가 등록되었습니다.');return boot(false)}
   profiles[pick]=prof;
-  if(legacyOpen&&$('#rgLeg').checked){// 유저 기능 이전 기록을 이 유저로 옮기고, 원래 자리는 비운다
-   const g=(await get(ref(rtdb,'gagyebu'))).val()||{};
-   if(g.migratedTo==null){
-    if(g.entries||g.recurring)await set(ref(rtdb,`books/${u.uid}`),{entries:g.entries||{},recurring:g.recurring||{}});
-    await set(ref(rtdb,'gagyebu'),{migratedTo:u.uid});legacyOpen=false}}
   enter(pick)}
  catch(x){err('rgE',authMsg(x));if(u&&!profiles[pick])await deleteUser(u).catch(()=>{})}
  finally{$('#rgS').disabled=false}});
