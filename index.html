@@ -160,7 +160,15 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
 .ld p{margin:0}
 .ld .mu{margin-top:6px}
 .who{display:inline-flex;align-items:center;gap:8px}
-.who i{width:26px;height:26px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:13px;color:#fff}
+.who i{width:26px;height:26px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:13px;color:#fff;background-size:cover;background-position:center}
+.av{background-size:cover;background-position:center}
+.um{position:relative}
+.umenu{position:absolute;right:0;top:calc(100% + 6px);background:var(--sf);border:1px solid var(--ln);border-radius:10px;box-shadow:0 10px 30px #0003;padding:6px;min-width:210px;z-index:10;display:grid}
+.umenu[hidden]{display:none}
+.mi{border:0;background:none;text-align:left;padding:10px 12px;border-radius:7px;cursor:pointer;font-size:14px;min-height:40px}
+.mi:hover{background:var(--sf2)}
+.mi[hidden]{display:none}
+.umenu hr{border:0;border-top:1px solid var(--ln);margin:4px 0}
 @media(max-width:600px){.slots{grid-template-columns:repeat(2,minmax(0,140px))}}
 @media(max-width:900px){.donuts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
@@ -235,7 +243,16 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
   <button class="b" id="bExp" title="모든 기록을 JSON 파일로 저장">백업 저장</button>
   <label class="btn" title="백업 JSON 파일에서 기록 복원">백업 불러오기<input type="file" id="fImp" accept=".json,application/json" hidden></label>
   <button class="b" id="bCsv" title="엑셀에서 열 수 있는 CSV 파일로 내보내기">엑셀(CSV)</button>
-  <button class="b" id="bUser" title="로그아웃하고 유저 선택 화면으로"><span class="who"><i id="uAv"></i><span id="uName"></span></span>· 유저 변경</button>
+  <div class="um">
+   <button class="b" id="bUser" aria-haspopup="menu" aria-expanded="false" aria-controls="uMenu"><span class="who"><i id="uAv"></i><span id="uName"></span></span> ▾</button>
+   <div class="umenu" id="uMenu" role="menu" hidden>
+    <button class="mi" id="bPhoto" role="menuitem">프로필 사진 변경</button>
+    <button class="mi" id="bPhotoDel" role="menuitem">프로필 사진 삭제</button>
+    <hr>
+    <button class="mi" id="bLogout" role="menuitem">유저 변경 (로그아웃)</button>
+   </div>
+   <input type="file" id="fPhoto" accept="image/*" hidden>
+  </div>
  </div>
 </div></header>
 
@@ -653,6 +670,10 @@ const GATES=['gSlots','gPw','gReg','gLoad'];
 let profiles=Array(SLOTS).fill(null),me=null,pick=null;
 const okP=p=>p&&typeof p.name==='string'&&typeof p.email==='string'&&typeof p.uid==='string';
 const ini=n=>Array.from(String(n||'').trim())[0]||'+';
+// 프로필 사진: profiles/{칸}.photo 에 작게 줄인 JPEG를 data URL로 저장 (첫 화면에서 보여야 하므로 공개)
+const okPhoto=v=>typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<60000;
+const avBg=(p,i)=>okPhoto(p?.photo)?`background-image:url('${p.photo}');background-color:var(--sf2)`:`background:${AVC[i]}`;
+function paintAv(el,p,i){el.style.cssText=avBg(p,i);el.textContent=okPhoto(p?.photo)?'':ini(p?.name)}
 function gate(id){for(const g of GATES)$('#'+g).hidden=g!==id;$('#app').hidden=id!==null;scrollTo(0,0)}
 const err=(id,m)=>{$('#'+id).textContent=m};
 const authMsg=e=>{const c=e?.code||'';console.error(e);
@@ -667,7 +688,7 @@ localStorage.removeItem('gagyebu.autoLogin');// 이전 방식의 자동 로그�
 
 function renderSlots(wait=false){
  $('#slots').innerHTML=profiles.map((p,i)=>wait?`<div class="slot wait" aria-hidden="true"><span class="av"></span><b>&nbsp;</b></div>`
-  :p?`<button class="slot" data-slot="${i}"><span class="av" style="background:${AVC[i]}">${esc(ini(p.name))}</span><b>${esc(p.name)}</b></button>`
+  :p?`<button class="slot" data-slot="${i}"><span class="av" style="${avBg(p,i)}">${okPhoto(p.photo)?'':esc(ini(p.name))}</span><b>${esc(p.name)}</b></button>`
   :`<button class="slot empty" data-slot="${i}" aria-label="빈 칸 ${i+1}: 새로운 유저 등록"><span class="av">+</span><b>새 유저</b></button>`).join('')}
 
 // 처음 한 번: Firebase가 기억하고 있는 로그인(자동 로그인)이 있는지 확인
@@ -692,7 +713,7 @@ const persist0=on=>setPersistence(auth,on?browserLocalPersistence:browserSession
 /* 등록된 유저 → 비밀번호 */
 const pwDel=$('#pwDel');
 function openPw(i){pick=i;const p=profiles[i];
- $('#pwAv').textContent=ini(p.name);$('#pwAv').style.background=AVC[i];$('#pwName').textContent=p.name;
+ paintAv($('#pwAv'),p,i);$('#pwName').textContent=p.name;
  $('#pwI').value='';$('#pwAuto').checked=false;err('pwE','');pwDel.textContent='유저 삭제';pwDel.style.color='';delete pwDel.dataset.arm;
  gate('gPw');$('#pwI').focus()}
 async function signInPick(){const pw=$('#pwI').value;if(!pw){err('pwE','비밀번호를 입력해 주세요.');$('#pwI').focus();return null}
@@ -748,14 +769,38 @@ async function enter(slot){
    rs=Object.entries(v.recurring||{}).filter(([,r])=>okR(r)).map(([id,r])=>normR(id,r));
   online=true;db={entries:es,rec:rs};aCur=null;
   cur=MONTHS.includes(TODAY.slice(0,7))?TODAY.slice(0,7):MONTHS[0];sPer.value=cur;
-  $('#uName').textContent=p.name;$('#uAv').textContent=ini(p.name);$('#uAv').style.background=AVC[slot];
+  $('#uName').textContent=p.name;paintAv($('#uAv'),p,slot);$('#bPhotoDel').hidden=!okPhoto(p.photo);
   document.title=`${p.name}의 가계부`;
   gate(null);showTab();
  }catch(x){console.error(x);if(me?.slot!==slot)return;
   $('#ldSpin').hidden=true;$('#ldS').textContent='서버에서 기록을 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.';$('#ldBtns').hidden=false}
 }
 $('#ldRetry').onclick=()=>me&&enter(me.slot);
-$('#bUser').onclick=async()=>{if(mDate)closeM();online=false;ENT=REC='';db={entries:[],rec:[]};
+/* 유저 메뉴: 프로필 사진 변경·삭제, 로그아웃 */
+const uMenu=$('#uMenu'),bUser=$('#bUser');
+const menu=on=>{uMenu.hidden=!on;bUser.setAttribute('aria-expanded',on)};
+bUser.onclick=()=>menu(uMenu.hidden);
+addEventListener('click',e=>{if(!uMenu.hidden&&!e.target.closest('.um'))menu(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!uMenu.hidden){menu(false);bUser.focus()}});
+$('#bPhoto').onclick=()=>{menu(false);$('#fPhoto').click()};
+// 가운데를 정사각형으로 잘라 192px JPEG로 줄인다 (보통 10~20KB)
+async function shrink(file){
+ const img=await new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u});
+ const S=192,c=document.createElement('canvas'),m=Math.min(img.naturalWidth,img.naturalHeight);c.width=c.height=S;
+ const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,S,S);g.drawImage(img,(img.naturalWidth-m)/2,(img.naturalHeight-m)/2,m,m,0,0,S,S);
+ for(const q of [.85,.7,.55,.4]){const d=c.toDataURL('image/jpeg',q);if(okPhoto(d))return d}
+ throw new Error('big')}
+async function savePhoto(v){const p=profiles[me.slot];
+ await(v?set(ref(rtdb,`profiles/${me.slot}/photo`),v):remove(ref(rtdb,`profiles/${me.slot}/photo`)));
+ if(v)p.photo=v;else delete p.photo;
+ paintAv($('#uAv'),p,me.slot);$('#bPhotoDel').hidden=!v}
+$('#fPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!me)return;
+ if(!f.type.startsWith('image/'))return toast('사진 파일을 골라 주세요.');
+ let d;try{d=await shrink(f)}catch{return toast('이 사진은 열 수 없습니다. 다른 사진(JPG, PNG)을 골라 주세요.')}
+ try{await savePhoto(d);toast('프로필 사진을 바꿨습니다.')}catch(x){console.error(x);toast('사진을 저장하지 못했습니다. 데이터베이스 규칙을 확인해 주세요.')}};
+$('#bPhotoDel').onclick=async()=>{menu(false);if(!me)return;
+ try{await savePhoto(null);toast('프로필 사진을 지웠습니다.')}catch(x){console.error(x);toast('사진을 지우지 못했습니다.')}};
+$('#bLogout').onclick=async()=>{menu(false);if(mDate)closeM();online=false;ENT=REC='';db={entries:[],rec:[]};
  document.title='가계부';history.replaceState(null,'',location.pathname+location.search);
  await signOut(auth).catch(()=>{});boot(false)};
 boot(true);

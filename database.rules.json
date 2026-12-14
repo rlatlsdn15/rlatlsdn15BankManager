@@ -4,7 +4,10 @@
       ".read": true,
       "$slot": {
         ".write": "auth != null && ($slot === '0' || $slot === '1' || $slot === '2' || $slot === '3') && ((!data.child('uid').exists() && newData.child('uid').val() === auth.uid) || data.child('uid').val() === auth.uid)",
-        ".validate": "newData.hasChildren(['name', 'email', 'uid', 'created']) && newData.child('name').isString() && newData.child('name').val().length <= 12"
+        ".validate": "newData.hasChildren(['name', 'email', 'uid', 'created']) && newData.child('name').isString() && newData.child('name').val().length <= 12",
+        "photo": {
+          ".validate": "newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length < 60000"
+        }
       }
     },
     "books": {
