@@ -1,7 +1,22 @@
 {
   "rules": {
-    "gagyebu": { ".read": true, ".write": true },
-    "profiles": { ".read": true, ".write": true },
-    "books": { ".read": true, ".write": true }
+    "profiles": {
+      ".read": true,
+      "$slot": {
+        ".write": "auth != null && ($slot === '0' || $slot === '1' || $slot === '2' || $slot === '3') && ((!data.child('uid').exists() && newData.child('uid').val() === auth.uid) || data.child('uid').val() === auth.uid)",
+        ".validate": "newData.hasChildren(['name', 'email', 'uid', 'created']) && newData.child('name').isString() && newData.child('name').val().length <= 12"
+      }
+    },
+    "books": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "gagyebu": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "migratedTo": { ".read": true }
+    }
   }
 }
