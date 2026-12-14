@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>가계부</title>
-<meta name="claude:search" content="달력, 결산, 분석 세 개의 탭으로 된 개인 가계부 프로그램입니다. 날짜를 눌러 근로소득, 기타소득, 고정지출, 일반지출, 유류비, 생활비, 저축 일곱 가지 항목으로 금액을 기록하면 달력에 원색으로 표시되고, 월별·항목별 합계와 원형 그래프, 월별 추이, 절약 포인트가 자동으로 계산됩니다. 옅은 흑백 모노톤 화면에 항목만 원색으로 구분되는 가계부·용돈기입장입니다.">
+<meta name="claude:search" content="달력, 결산, 분석 세 개의 탭으로 된 개인 가계부 프로그램입니다. 날짜를 눌러 근로소득, 기타소득, 고정지출, 공과금, 일반지출, 식비, 유류비, 생활비, 저축 아홉 가지 항목으로 금액을 기록하고, 월세·월급처럼 매달 같은 기록은 '매달 반복'으로 한 번만 입력하면 달력에 원색으로 표시되고, 월별·항목별 합계와 원형 그래프, 월별 추이, 절약 포인트가 자동으로 계산됩니다. 옅은 흑백 모노톤 화면에 항목만 원색으로 구분되는 가계부·용돈기입장입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* VOICE work: a quiet, exact household ledger
    IDEA a paper desk calendar where each entry is a coloured sticker
    PICTURE the month grid itself, coloured stickers showing the month's money flow
-   COLOUR light monotone greys; the 7 category primaries are the only colour
+   COLOUR light monotone greys; the 9 category primaries are the only colour
    TYPE Pretendard (falls back to Malgun Gothic offline)
    LAYOUT title + tabs on top; calendar fills the screen; on phone cells show colour bars */
 :root{color-scheme:light dark;--bg:light-dark(#f3f3f2,#121212);--sf:light-dark(#ffffff,#1b1b1b);--sf2:light-dark(#ebebea,#262626);--we:light-dark(#f7f7f6,#171717);--ln:light-dark(#dededc,#323232);--ink:light-dark(#1a1a1a,#ececec);--mu:light-dark(#6b6b69,#9d9d9b);--hi:light-dark(#1a1a1a,#ececec)}
@@ -112,9 +112,14 @@ svg text{font-family:inherit}
 .mh h2{margin:0;font-size:22px}
 .x{border:0;background:var(--sf2);border-radius:8px;width:40px;height:40px;font-size:22px;cursor:pointer}
 .ml{margin:12px 0;display:grid;gap:6px}
-.me{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--ln);border-radius:8px;font-size:14px}
+.me{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--ln);border-radius:8px;font-size:14px}
 .me.ed{outline:2px solid var(--ink)}
 .me small{color:var(--mu);display:block}
+.acts{display:flex;flex-wrap:wrap;justify-content:flex-end}
+.rp{font-size:12px;font-weight:700;color:var(--mu);border:1px solid var(--ln);border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap}
+.chk{display:flex!important;align-items:center;gap:10px;border:1px solid var(--ln);border-radius:8px;padding:10px 12px;cursor:pointer;min-height:44px}
+.chk input{min-height:0;width:20px;height:20px;margin:0;accent-color:var(--ink)}
+.chk span{font-weight:400;color:var(--mu);font-size:13px}
 form{display:grid;gap:12px;border-top:1px solid var(--ln);padding-top:14px;margin-top:6px}
 form label{display:grid;gap:4px;font-size:14px;font-weight:600}
 fieldset{border:0;padding:0;margin:0}
@@ -184,6 +189,8 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
  <p class="mu">날짜를 누르면 그날의 기록을 추가·수정할 수 있습니다.</p>
  <h2>이 달의 내역</h2>
  <div class="scroll"><table id="calList"></table></div>
+ <h2>매달 반복 항목 <span class="cnt">한 번 등록하면 매달 같은 날 자동으로 들어갑니다</span></h2>
+ <div class="scroll"><table id="recList"></table></div>
 </section>
 
 <!-- 2. 결산 -->
@@ -225,7 +232,7 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
  <h2>항목별 월 추이</h2>
  <div class="scroll"><table id="aTbl"></table></div>
  <div class="cols" style="margin-top:16px">
-  <div class="panel"><h3>요일별 평균 지출</h3><div class="wbar" id="aWk"></div><p class="mu" style="margin:10px 0 0">고정지출·저축 제외 · 그 요일 하루 평균</p></div>
+  <div class="panel"><h3>요일별 평균 지출</h3><div class="wbar" id="aWk"></div><p class="mu" style="margin:10px 0 0">고정지출·공과금·반복 항목·저축 제외 · 그 요일 하루 평균</p></div>
   <div class="panel"><h3>자주 반복되는 지출 <span class="cnt">최근 3개월</span></h3><div class="scroll"><table id="aRep"></table></div></div>
  </div>
  <h2>이 달 가장 큰 지출 5건</h2>
@@ -242,6 +249,7 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
   <label>금액 (원)<input id="fA" inputmode="numeric" autocomplete="off" placeholder="0" required></label>
   <label>내용<input id="fT" maxlength="60" autocomplete="off" placeholder="예: 마트 장보기"></label>
   <label>비고<input id="fN" maxlength="60" autocomplete="off" placeholder="예: 카드, 현금, 할부"></label>
+  <label class="chk"><input type="checkbox" id="fR"><div>매달 반복<span id="fRd"> — 매월 같은 날 자동으로 기록됩니다</span></div></label>
   <div class="fb"><button type="submit" class="b pri" id="fS">추가</button><button type="button" class="b" id="fX" hidden>편집 취소</button></div>
  </form>
 </div></div>
@@ -252,12 +260,14 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.13.0/fireba
 import { getDatabase, ref, get, set, remove } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-database.js';
 const FB={databaseURL:'https://rlatlsdn15bankmanager-default-rtdb.firebaseio.com'};// 로그인 없이 RTDB만 쓰므로 주소만 필요
 const rtdb=getDatabase(initializeApp(FB));
-const ENT='gagyebu/entries';
+const ENT='gagyebu/entries',REC='gagyebu/recurring';
 const CATS=[
  {k:'근로소득',c:'#0047FF',t:'in'},
  {k:'기타소득',c:'#00B4E6',t:'in'},
  {k:'고정지출',c:'#E60012',t:'out'},
+ {k:'공과금',c:'#8C5A2B',t:'out'},
  {k:'일반지출',c:'#FF8200',t:'out'},
+ {k:'식비',c:'#E6007E',t:'out'},
  {k:'유류비',c:'#8A00E6',t:'out'},
  {k:'생활비',c:'#00A040',t:'out'},
  {k:'저축',c:'#FFD200',t:'save'}];
@@ -273,18 +283,23 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 const ymL=ym=>`${+ym.slice(0,4)}년 ${+ym.slice(5)}월`;
 const dim=ym=>new Date(+ym.slice(0,4),+ym.slice(5),0).getDate();
+const addM=(ym,n)=>{const d=new Date(+ym.slice(0,4),+ym.slice(5)-1+n,1);return`${d.getFullYear()}-${pad(d.getMonth()+1)}`};
 const MONTHS=[];for(let y=2026;y<=2036;y++)for(let m=1;m<=12;m++)if(!(y===2026&&m<12))MONTHS.push(`${y}-${pad(m)}`);
 const now=new Date(),TODAY=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
 const sw=c=>`<span class="dot" style="background:${c}"></span>`;
 
-let db={entries:[],sample:false};
-/* ---------- Realtime Database: gagyebu/entries/{id} ---------- */
+let db={entries:[],rec:[],sample:false};
+/* ---------- Realtime Database: gagyebu/entries/{id}, gagyebu/recurring/{id} ---------- */
 let online=false;
 const strip=e=>{const r={...e};delete r.id;return r};
 // 예시 데이터는 저장하지 않음. 실패해도 화면 기록은 남겨 두고 알림만.
 async function persist(fn){if(db.sample)return;if(!online)return toast('서버에 연결되지 않아 저장되지 않았습니다.');try{await fn()}catch(e){console.error(e);toast('서버 저장에 실패했습니다. 새로고침 후 다시 확인하세요.')}}
 const putE=e=>persist(()=>set(ref(rtdb,`${ENT}/${e.id}`),strip(e)));
 const delE=id=>persist(()=>remove(ref(rtdb,`${ENT}/${id}`)));
+const putR=r=>persist(()=>set(ref(rtdb,`${REC}/${r.id}`),strip(r)));
+const delR=id=>persist(()=>remove(ref(rtdb,`${REC}/${id}`)));
+const normR=(id,r)=>({id,day:Math.min(31,Math.max(1,Math.round(+r.day)||1)),cat:r.cat,amount:Math.round(+r.amount),desc:String(r.desc||''),note:String(r.note||''),start:String(r.start),end:r.end?String(r.end):'',skip:r.skip&&typeof r.skip==='object'?{...r.skip}:{}});
+const okR=r=>r&&CM[r.cat]&&+r.amount>0&&/^\d{4}-\d\d$/.test(r.start)&&+r.day>=1;
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2800)}
 
 function makeSample(){
@@ -292,32 +307,43 @@ function makeSample(){
  const pick=a=>a[Math.floor(r()*a.length)];
  const out=[];
  const add=(ym,d,cat,amount,desc,note='')=>out.push({id:uid(),date:`${ym}-${pad(Math.min(d,dim(ym)))}`,cat,amount:Math.round(amount/100)*100,desc,note});
- const LIV=[['마트 장보기',30000,90000],['편의점',3000,12000],['배달음식',18000,35000],['카페',4500,9000],['생필품',8000,30000]];
- const GEN=[['외식',25000,80000],['의류',30000,120000],['병원·약국',8000,40000],['선물',20000,90000],['도서',10000,30000],['택시',8000,25000]];
+ // 매달 같은 기록은 반복 항목으로
+ const rec=[[25,'근로소득',3200000,'월급',''],[1,'고정지출',550000,'월세','자동이체'],[5,'고정지출',69000,'통신비','자동이체'],[10,'고정지출',120000,'실손보험','자동이체'],[15,'고정지출',17900,'구독(OTT·음악)','카드'],[26,'저축',500000,'적금','자동이체'],[26,'저축',100000,'주택청약','자동이체']]
+  .map(([day,cat,amount,desc,note])=>({id:uid(),day,cat,amount,desc,note,start:'2026-12',end:'',skip:{}}));
+ const FOOD=[['마트 장보기',30000,90000],['배달음식',18000,35000],['카페',4500,9000],['외식',25000,80000]];
+ const LIV=[['편의점',3000,12000],['생필품',8000,30000],['세탁·미용',10000,40000]];
+ const GEN=[['의류',30000,120000],['병원·약국',8000,40000],['선물',20000,90000],['도서',10000,30000],['택시',8000,25000]];
  for(const ym of ['2026-12','2027-01','2027-02','2027-03','2027-04','2027-05']){
-  const D=dim(ym),f=ym==='2027-05'?1.3:1;
-  add(ym,25,'근로소득',3200000,'월급');
+  const D=dim(ym),f=ym==='2027-05'?1.3:1,w=['2026-12','2027-01','2027-02'].includes(ym)?1.4:1;
   if(r()<.7)add(ym,1+Math.floor(r()*D),'기타소득',50000+r()*250000,pick(['중고거래','카드 캐시백','용돈','예금 이자']));
-  add(ym,1,'고정지출',550000,'월세','자동이체');add(ym,5,'고정지출',69000,'통신비','자동이체');
-  add(ym,10,'고정지출',120000,'실손보험','자동이체');add(ym,15,'고정지출',17900,'구독(OTT·음악)','카드');
-  add(ym,20,'고정지출',70000+r()*30000,'관리비');
-  add(ym,26,'저축',500000,'적금','자동이체');add(ym,26,'저축',100000,'주택청약','자동이체');
+  add(ym,20,'공과금',70000+r()*30000,'관리비');add(ym,18,'공과금',(30000+r()*20000)*w,'전기요금','자동이체');add(ym,22,'공과금',(25000+r()*30000)*w,'가스요금','자동이체');
   if(r()<.35)add(ym,28,'저축',200000,'비상금 통장');
   for(let i=0,n=3+Math.floor(r()*3);i<n;i++)add(ym,1+Math.floor(r()*D),'유류비',50000+r()*30000,'주유',pick(['카드','셀프 주유','']));
-  for(let i=0,n=Math.round((15+Math.floor(r()*8))*f);i<n;i++){const [t,a,b]=pick(LIV);add(ym,1+Math.floor(r()*D),'생활비',(a+r()*(b-a))*(t==='배달음식'?f:1),t,pick(['카드','카드','현금','']))}
-  for(let i=0,n=4+Math.floor(r()*4);i<n;i++){const [t,a,b]=pick(GEN);add(ym,1+Math.floor(r()*D),'일반지출',a+r()*(b-a),t,pick(['카드','','3개월 할부']))}
+  for(let i=0,n=Math.round((12+Math.floor(r()*6))*f);i<n;i++){const [t,a,b]=pick(FOOD);add(ym,1+Math.floor(r()*D),'식비',(a+r()*(b-a))*(t==='배달음식'?f:1),t,pick(['카드','카드','현금','']))}
+  for(let i=0,n=5+Math.floor(r()*4);i<n;i++){const [t,a,b]=pick(LIV);add(ym,1+Math.floor(r()*D),'생활비',a+r()*(b-a),t,pick(['카드','카드','현금','']))}
+  for(let i=0,n=3+Math.floor(r()*4);i<n;i++){const [t,a,b]=pick(GEN);add(ym,1+Math.floor(r()*D),'일반지출',a+r()*(b-a),t,pick(['카드','','3개월 할부']))}
  }
- return out;
+ return{entries:out,rec};
 }
 
 /* ---------- 집계 ---------- */
-const inP=p=>db.entries.filter(e=>p==='all'||e.date.startsWith(p));
+/* 반복 항목은 달마다 펼쳐서 일반 기록처럼 쓴다 (id: r:규칙id:YYYY-MM).
+   연도·전체 합계와 '기록 있는 달'에는 이번 달 또는 마지막 실제 기록 달(HZ)까지만 넣어, 아직 오지 않은 달이 부풀지 않게 한다. */
+let EX=null,HZ='';
+function allE(){if(EX)return EX;
+ HZ=TODAY.slice(0,7);for(const e of db.entries)if(e.date.slice(0,7)>HZ)HZ=e.date.slice(0,7);
+ const x=[];for(const r of db.rec)for(const ym of MONTHS){if(ym<r.start||r.skip[ym])continue;if(r.end&&ym>r.end)break;
+  x.push({id:`r:${r.id}:${ym}`,rid:r.id,date:`${ym}-${pad(Math.min(r.day,dim(ym)))}`,cat:r.cat,amount:r.amount,desc:r.desc,note:r.note})}
+ return EX=[...db.entries,...x]}
+const inP=p=>allE().filter(e=>(p==='all'||e.date.startsWith(p))&&(p.length===7||!e.rid||e.date.slice(0,7)<=HZ));
 function totals(list){const t=Object.fromEntries(CATS.map(c=>[c.k,0])),n=Object.fromEntries(CATS.map(c=>[c.k,0]));for(const e of list){t[e.cat]+=e.amount;n[e.cat]++}
  const inc=t['근로소득']+t['기타소득'],out=OUT.reduce((a,k)=>a+t[k],0),sav=t['저축'];return{t,n,inc,out,sav,net:inc-out-sav,cnt:list.length}}
-const dataMonths=()=>MONTHS.filter(m=>db.entries.some(e=>e.date.startsWith(m)));
+const dataMonths=()=>{const s=new Set(inP('all').map(e=>e.date.slice(0,7)));return MONTHS.filter(m=>s.has(m))};
 const sorted=l=>l.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
 const sign=e=>CM[e.cat].t==='in'?'+':CM[e.cat].t==='out'?'−':'';
 const tag=k=>`<span class="tag">${sw(CM[k].c)}${k}</span>`;
+const RP='<span class="rp" title="매달 반복">반복</span>';
+const ruleOf=e=>e.rid&&db.rec.find(r=>r.id===e.rid);
 
 /* ---------- 탭 ---------- */
 const TABS=['calendar','settle','analysis'];
@@ -354,34 +380,48 @@ function renderCal(){
   const out=es.filter(e=>CM[e.cat].t==='out').reduce((a,e)=>a+e.amount,0);
   h+=`<button class="day${wd===0||wd===6?' we':''}${ds===TODAY?' td':''}" data-d="${ds}" aria-label="${m}월 ${d}일 ${WD[wd]}요일, ${es.length}건">
    <span class="num"><span>${d}</span>${out?`<span>−${won(out)}</span>`:''}</span>
-   ${es.slice(0,4).map(e=>`<span class="chip" style="background:${CM[e.cat].c};color:${INK(CM[e.cat].c)}" title="${esc(e.cat+' '+won(e.amount)+'원 '+e.desc)}">${sign(e)}${won(e.amount)} ${esc(e.desc)}</span>`).join('')}
+   ${es.slice(0,4).map(e=>`<span class="chip" style="background:${CM[e.cat].c};color:${INK(CM[e.cat].c)}" title="${esc(e.cat+' '+won(e.amount)+'원 '+e.desc+(e.rid?' (매달 반복)':''))}">${e.rid?'↻':''}${sign(e)}${won(e.amount)} ${esc(e.desc)}</span>`).join('')}
    ${es.length>4?`<span class="more">+${es.length-4}건 더</span>`:''}</button>`}
  const tail=(7-(first+D)%7)%7;for(let i=0;i<tail;i++)h+=`<div class="day pad${i===tail-1?' we':''}" aria-hidden="true"></div>`;
  $('#grid').innerHTML=h;
  $('#calList').innerHTML=list.length?`<thead><tr><th>날짜</th><th>항목</th><th class="n">금액</th><th>내용</th><th>비고</th><th></th></tr></thead><tbody>`+
-  list.map(e=>`<tr><td style="white-space:nowrap">${+e.date.slice(8)}일 (${WD[new Date(e.date+'T00:00').getDay()]})</td><td>${tag(e.cat)}</td><td class="n">${sign(e)}${won(e.amount)}</td><td>${esc(e.desc)}</td><td>${esc(e.note)}</td><td><button class="lnk" data-ed="${e.id}">수정</button></td></tr>`).join('')+'</tbody>'
+  list.map(e=>`<tr><td style="white-space:nowrap">${+e.date.slice(8)}일 (${WD[new Date(e.date+'T00:00').getDay()]})</td><td>${tag(e.cat)}</td><td class="n">${sign(e)}${won(e.amount)}</td><td>${esc(e.desc)}${e.rid?RP:''}</td><td>${esc(e.note)}</td><td><button class="lnk" data-ed="${e.id}">수정</button></td></tr>`).join('')+'</tbody>'
   :`<tbody><tr><td class="empty">이 달에는 아직 기록이 없습니다. 달력의 날짜를 눌러 첫 기록을 남겨 보세요.</td></tr></tbody>`;
+ const rs=db.rec.filter(r=>!r.end||r.end>=cur).sort((a,b)=>a.day-b.day||CATS.indexOf(CM[a.cat])-CATS.indexOf(CM[b.cat]));
+ $('#recList').innerHTML=rs.length?`<thead><tr><th>매월</th><th>항목</th><th class="n">금액</th><th>내용</th><th>기간</th><th></th></tr></thead><tbody>`+
+  rs.map(r=>{const id=`r:${r.id}:${cur}`,on=r.start<=cur&&!r.skip[cur];return`<tr><td style="white-space:nowrap">${r.day}일</td><td>${tag(r.cat)}</td><td class="n">${sign(r)}${won(r.amount)}</td><td>${esc(r.desc)}</td><td style="white-space:nowrap">${ymL(r.start)}부터${r.end?` ${ymL(r.end)}까지`:''}${r.skip[cur]?' · 이 달 제외':''}</td><td>${on?`<button class="lnk" data-ed="${id}">수정</button>`:''}</td></tr>`}).join('')+'</tbody>'
+  :`<tbody><tr><td class="empty">반복 항목이 없습니다. 기록을 추가할 때 ‘매달 반복’을 켜면 매달 자동으로 들어갑니다.</td></tr></tbody>`;
 }
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)openM(b.dataset.d)});
-$('#calList').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(b){const x=db.entries.find(v=>v.id===b.dataset.ed);if(x)openM(x.date,x.id)}});
+for(const t of ['#calList','#recList'])$(t).addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(b){const x=allE().find(v=>v.id===b.dataset.ed);if(x)openM(x.date,x.id)}});
 
 /* ---------- 입력 창 ---------- */
 let mDate=null,edit=null;
-const fD=$('#fD'),fA=$('#fA'),fT=$('#fT'),fN=$('#fN');
+const fD=$('#fD'),fA=$('#fA'),fT=$('#fT'),fN=$('#fN'),fR=$('#fR');
+const syncR=()=>{const d=+fD.value.slice(8);$('#fRd').textContent=d?` — 매월 ${d}일에 자동으로 기록됩니다${d>28?' (그 날이 없는 달은 말일)':''}`:''};
+fD.addEventListener('input',syncR);
 $('#fC').innerHTML=CATS.map((c,i)=>`<label style="--c:${c.c}"><input type="radio" name="cat" value="${c.k}" id="fc${i}">${sw(c.c)}${c.k}</label>`).join('');
 fA.addEventListener('input',()=>{const v=fA.value.replace(/\D/g,'').slice(0,12);fA.value=v?Number(v).toLocaleString('ko-KR'):''});
 function openM(d,id=null){mDate=d;$('#ov').hidden=false;resetF();if(id)startEdit(id);renderM();fA.focus()}
 function closeM(){$('#ov').hidden=true;mDate=null;edit=null}
-function resetF(){edit=null;fD.value=mDate;fA.value='';fT.value='';fN.value='';$('#fS').textContent='추가';$('#fX').hidden=true;const c=document.querySelector('#fC input:checked');if(!c)$('#fc5').checked=true}
-function startEdit(id){const e=db.entries.find(v=>v.id===id);if(!e)return;edit=id;fD.value=e.date;document.querySelector(`#fC input[value="${e.cat}"]`).checked=true;fA.value=won(e.amount);fT.value=e.desc;fN.value=e.note;$('#fS').textContent='수정 저장';$('#fX').hidden=false}
+function resetF(){edit=null;fD.value=mDate;fA.value='';fT.value='';fN.value='';fR.checked=false;syncR();$('#fS').textContent='추가';$('#fX').hidden=true;const c=document.querySelector('#fC input:checked');if(!c)document.querySelector('#fC input[value="생활비"]').checked=true}
+function startEdit(id){const e=allE().find(v=>v.id===id);if(!e)return;edit=id;fD.value=e.date;document.querySelector(`#fC input[value="${e.cat}"]`).checked=true;fA.value=won(e.amount);fT.value=e.desc;fN.value=e.note;fR.checked=!!e.rid;syncR();$('#fS').textContent=e.rid?'이 달부터 수정':'수정 저장';$('#fX').hidden=false}
 function renderM(){
  const dt=new Date(mDate+'T00:00');$('#mT').textContent=`${dt.getMonth()+1}월 ${dt.getDate()}일 (${WD[dt.getDay()]})`;
- const es=db.entries.filter(e=>e.date===mDate);
- $('#mL').innerHTML=es.length?es.map(e=>`<div class="me${e.id===edit?' ed':''}">${sw(CM[e.cat].c)}<div><b>${sign(e)}${won(e.amount)}원</b> · ${esc(e.desc)||e.cat}<small>${e.cat}${e.note?' · '+esc(e.note):''}</small></div><button class="lnk" data-ed="${e.id}">수정</button><button class="lnk" data-del="${e.id}">삭제</button></div>`).join(''):'<p class="mu" style="margin:0">이 날의 기록이 없습니다.</p>';
+ const es=allE().filter(e=>e.date===mDate);
+ $('#mL').innerHTML=es.length?es.map(e=>{const r=ruleOf(e);return`<div class="me${e.id===edit?' ed':''}">${sw(CM[e.cat].c)}<div><b>${sign(e)}${won(e.amount)}원</b> · ${esc(e.desc)||e.cat}${r?RP:''}<small>${e.cat}${e.note?' · '+esc(e.note):''}${r?` · 매월 ${r.day}일, ${ymL(r.start)}부터${r.end?` ${ymL(r.end)}까지`:''}`:''}</small></div><span class="acts"><button class="lnk" data-ed="${e.id}">수정</button><button class="lnk" data-del="${e.id}">삭제</button></span></div>`}).join(''):'<p class="mu" style="margin:0">이 날의 기록이 없습니다.</p>';
 }
-$('#mL').addEventListener('click',e=>{const ed=e.target.closest('[data-ed]'),dl=e.target.closest('[data-del]');
+// 반복 규칙: 이 달만 빼기(skip) / 이 달부터 끝내기(end)
+function stopR(r,ym){if(r.start>=ym){db.rec=db.rec.filter(v=>v!==r);delR(r.id)}else{r.end=addM(ym,-1);for(const k in r.skip)if(k>r.end)delete r.skip[k];putR(r)}}
+$('#mL').addEventListener('click',e=>{const ed=e.target.closest('[data-ed]'),dl=e.target.closest('[data-del]'),sk=e.target.closest('[data-skip]'),st=e.target.closest('[data-stop]');
  if(ed){startEdit(ed.dataset.ed);renderM();fA.focus()}
- if(dl){if(dl.dataset.arm){db.entries=db.entries.filter(v=>v.id!==dl.dataset.del);if(edit===dl.dataset.del)resetF();delE(dl.dataset.del);renderM();render();toast('삭제했습니다.')}else{dl.dataset.arm=1;dl.textContent='정말 삭제';dl.style.color='var(--ink)'}}});
+ if(sk||st){const x=allE().find(v=>v.id===(sk||st).dataset[sk?'skip':'stop']),r=x&&ruleOf(x);if(!r)return;const ym=x.date.slice(0,7);
+  if(edit===x.id)resetF();
+  if(sk){r.skip[ym]=true;putR(r);toast(`${ymL(ym)}만 반복에서 뺐습니다.`)}else{stopR(r,ym);toast(`${ymL(ym)}부터 ‘${r.desc||r.cat}’ 반복을 끝냈습니다.`)}
+  render()}
+ if(dl){const id=dl.dataset.del,x=allE().find(v=>v.id===id);if(!x)return;
+  if(x.rid){dl.parentElement.innerHTML=`<button class="lnk" data-skip="${id}">이 달만 빼기</button><button class="lnk" data-stop="${id}" style="color:var(--ink)">이 달부터 반복 끝</button>`;return}
+  if(dl.dataset.arm){db.entries=db.entries.filter(v=>v.id!==id);if(edit===id)resetF();delE(id);render();toast('삭제했습니다.')}else{dl.dataset.arm=1;dl.textContent='정말 삭제';dl.style.color='var(--ink)'}}});
 $('#fX').onclick=()=>{resetF();renderM()};
 $('#mX').onclick=closeM;
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeM()});
@@ -391,10 +431,19 @@ $('#fm').addEventListener('submit',e=>{e.preventDefault();
  if(!/^\d{4}-\d\d-\d\d$/.test(date)||date<'2026-12-01'||date>'2036-12-31')return toast('날짜는 2026년 12월 1일 ~ 2036년 12월 31일 사이여야 합니다.');
  if(!cat)return toast('항목을 골라 주세요.');
  if(!amount)return toast('금액을 입력해 주세요.');
- const rec={date,cat,amount,desc:fT.value.trim(),note:fN.value.trim()};
- if(!edit&&db.sample){db={entries:[],sample:false};aCur=null}// 첫 실제 기록 때 예시 데이터 정리
- let x;if(edit){x=Object.assign(db.entries.find(v=>v.id===edit),rec);toast('수정했습니다.')}else{x={id:uid(),...rec};db.entries.push(x);toast(`${cat} ${won(amount)}원을 기록했습니다.`)}
- putE(x);mDate=date;if(date.slice(0,7)!==cur)cur=date.slice(0,7);resetF();renderM();render();fA.focus()});
+ const rec={date,cat,amount,desc:fT.value.trim(),note:fN.value.trim()},rep=fR.checked,ym=date.slice(0,7),day=+date.slice(8);
+ const old=edit?allE().find(v=>v.id===edit):null,oR=old&&ruleOf(old);
+ if(!old&&db.sample){db={entries:[],rec:[],sample:false};aCur=null}// 첫 실제 기록 때 예시 데이터 정리
+ const newR=(end='',skip={})=>{const r={id:uid(),day,cat,amount,desc:rec.desc,note:rec.note,start:ym,end,skip};db.rec.push(r);putR(r)};
+ const newE=()=>{const x={id:uid(),...rec};db.entries.push(x);putE(x)};
+ if(!old){if(rep){newR();toast(`매월 ${day}일 ${cat} ${won(amount)}원을 반복 항목으로 등록했습니다.`)}else{newE();toast(`${cat} ${won(amount)}원을 기록했습니다.`)}}
+ else if(oR){// 반복 항목 수정: 지난 달 기록은 그대로 두고, 이 달부터 새 내용으로 이어 간다
+  const from=[ym,old.date.slice(0,7)].sort()[0],end0=oR.end,skip0=oR.skip;stopR(oR,from);
+  if(rep){const sk={};for(const k in skip0)if(k>=ym)sk[k]=true;newR(end0&&end0>=ym?end0:'',sk);toast(`${ymL(ym)}부터 반복 내용을 바꿨습니다.`)}
+  else{newE();toast(`${ymL(from)}부터 반복을 끝내고 이 날 기록만 남겼습니다.`)}}
+ else if(rep){db.entries=db.entries.filter(v=>v!==old);delE(old.id);newR();toast(`매월 ${day}일 반복 항목으로 바꿨습니다.`)}
+ else{Object.assign(old,rec);putE(old);toast('수정했습니다.')}
+ mDate=date;if(ym!==cur)cur=ym;resetF();render();fA.focus()});
 
 /* ---------- 2. 결산 ---------- */
 let sSel=['생활비','유류비'];
@@ -438,7 +487,7 @@ function donut(el,parts,cap){const tot=parts.reduce((a,p)=>a+Math.max(0,p.v),0);
 const short=v=>v>=1e8?(+(v/1e8).toFixed(1))+'억':v>=1e4?won(v/1e4)+'만':won(v);
 const nice=x=>{const p=10**Math.floor(Math.log10(x)),f=x/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p};
 let trM=[];
-const STK=['고정지출','일반지출','유류비','생활비','저축'];
+const STK=[...OUT,'저축'];
 function drawTrend(){const s=$('#trend'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
  if(!trM.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mu)" font-size="14">기록이 쌓이면 월별 추이가 그려집니다</text>`;return}
  const D=trM.map(m=>totals(inP(m))),L=W<520?44:58,R=12,T=14,B=30;
@@ -486,7 +535,7 @@ function renderAna(){
    const sr=T.sav/T.inc;if(sr<.2)ins.push(['warn',`저축률 <b>${pct(T.sav,T.inc)}%</b> — 흔히 권하는 20%까지 매달 <b>${won(T.inc*.2-T.sav)}원</b>이 더 필요합니다.`]);else ins.push(['good',`저축률 <b>${pct(T.sav,T.inc)}%</b>로 권장선(20%)을 넘었습니다. 이 속도면 1년에 약 <b>${won(T.sav*12)}원</b>을 모읍니다.`]);
    if(T.net<0)ins.push(['warn',`이 달은 지출과 저축이 소득보다 <b>${won(-T.net)}원</b> 많습니다.`])}
   if(isNow&&days<dim(aCur)){const proj=outSoFar/days*dim(aCur);ins.push([P.length&&proj>avg('out')*1.1?'warn':'',`지금 속도라면 이 달 지출은 약 <b>${won(proj)}원</b>이 됩니다${P.length?` (평소 ${won(avg('out'))}원)`:''}.`])}
-  const rep={};for(const e of inP(aCur))if(['생활비','일반지출'].includes(e.cat)&&e.desc){(rep[e.desc]??={n:0,s:0}).n++;rep[e.desc].s+=e.amount}
+  const rep={};for(const e of inP(aCur))if(['생활비','식비','일반지출'].includes(e.cat)&&!e.rid&&e.desc){(rep[e.desc]??={n:0,s:0}).n++;rep[e.desc].s+=e.amount}
   const top=Object.entries(rep).filter(([,v])=>v.n>=4).sort((a,b)=>b[1].s-a[1].s)[0];
   if(top)ins.push(['',`‘${esc(top[0])}’에 이 달 <b>${top[1].n}회, ${won(top[1].s)}원</b>을 썼습니다. 횟수를 절반으로 줄이면 한 달에 약 <b>${won(top[1].s/2)}원</b>을 아낄 수 있습니다.`]);
   const ft=T.t['유류비'],fn=T.n['유류비'];if(fn&&P.length){const a=avg('유류비');if(a&&ft>a*1.15)ins.push(['',`유류비가 평소보다 늘었습니다(주유 ${fn}회). 이동 경로나 대중교통을 섞는 방법을 고려해 보세요.`])}
@@ -501,12 +550,12 @@ function renderAna(){
  /* 요일별 */
  const wk=Array(7).fill(0),wn=Array(7).fill(0),y=+aCur.slice(0,4),m=+aCur.slice(5);
  for(let d=1;d<=dim(aCur);d++)wn[new Date(y,m-1,d).getDay()]++;
- for(const e of inP(aCur))if(CM[e.cat].t==='out'&&e.cat!=='고정지출')wk[new Date(e.date+'T00:00').getDay()]+=e.amount;
+ for(const e of inP(aCur))if(CM[e.cat].t==='out'&&!e.rid&&!['고정지출','공과금'].includes(e.cat))wk[new Date(e.date+'T00:00').getDay()]+=e.amount;
  const wa=wk.map((v,i)=>v/wn[i]),wmx=Math.max(1,...wa);
  $('#aWk').innerHTML=wa.map((v,i)=>`<div class="row" style="grid-template-columns:2em minmax(0,1fr) auto"><span>${WD[i]}</span><span class="trk"><i style="width:${v/wmx*100}%;background:${v===wmx&&v>1?'var(--ink)':'var(--mu)'}"></i></span><span class="n">${won(v)}</span></div>`).join('');
  /* 반복 지출 */
  const r3=dm.filter(x=>x<=aCur).slice(-3),rp={};
- for(const e of db.entries)if(r3.includes(e.date.slice(0,7))&&CM[e.cat].t==='out'&&e.cat!=='고정지출'){const k=e.desc||e.cat;(rp[k]??={n:0,s:0,c:e.cat}).n++;rp[k].s+=e.amount}
+ for(const e of db.entries)if(r3.includes(e.date.slice(0,7))&&CM[e.cat].t==='out'&&!['고정지출','공과금'].includes(e.cat)){const k=e.desc||e.cat;(rp[k]??={n:0,s:0,c:e.cat}).n++;rp[k].s+=e.amount}
  const rl=Object.entries(rp).sort((a,b)=>b[1].n-a[1].n||b[1].s-a[1].s).slice(0,7);
  $('#aRep').innerHTML=rl.length?`<thead><tr><th>내용</th><th class="n">횟수</th><th class="n">합계</th><th class="n">월평균</th></tr></thead><tbody>${rl.map(([k,v])=>`<tr><td><span class="tag">${sw(CM[v.c].c)}${esc(k)}</span></td><td class="n">${v.n}</td><td class="n">${won(v.s)}</td><td class="n">${won(v.s/r3.length)}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">데이터 없음</td></tr></tbody>';
  /* 큰 지출 */
@@ -517,17 +566,20 @@ function renderAna(){
 /* ---------- 데이터 관리 ---------- */
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
 const stamp=()=>TODAY.replace(/-/g,'');
-$('#bExp').onclick=()=>{dl(`가계부_백업_${stamp()}.json`,JSON.stringify({app:'gagyebu',version:1,entries:sorted(db.entries)},null,1),'application/json');toast('백업 파일을 저장했습니다.')};
+$('#bExp').onclick=()=>{dl(`가계부_백업_${stamp()}.json`,JSON.stringify({app:'gagyebu',version:2,entries:sorted(db.entries),recurring:db.rec},null,1),'application/json');toast('백업 파일을 저장했습니다.')};
 $('#bCsv').onclick=()=>{const q=s=>`"${String(s??'').replace(/"/g,'""')}"`;
- dl(`가계부_${stamp()}.csv`,'﻿'+['날짜,항목,구분,금액,내용,비고',...sorted(db.entries).map(e=>[e.date,e.cat,{in:'소득',out:'지출',save:'저축'}[CM[e.cat].t],e.amount,q(e.desc),q(e.note)].join(','))].join('\r\n'),'text/csv');toast('CSV 파일을 저장했습니다.')};
+ dl(`가계부_${stamp()}.csv`,'﻿'+['날짜,항목,구분,금액,내용,비고,반복',...sorted(inP('all')).map(e=>[e.date,e.cat,{in:'소득',out:'지출',save:'저축'}[CM[e.cat].t],e.amount,q(e.desc),q(e.note),e.rid?'매달':''].join(','))].join('\r\n'),'text/csv');toast('CSV 파일을 저장했습니다.')};
 $('#fImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const d=JSON.parse(await f.text()),es=(d.entries||d).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&CM[x.cat]&&Number(x.amount)>0).map(x=>({id:/^[\w-]+$/.test(x.id)?String(x.id):uid(),date:x.date,cat:x.cat,amount:Math.round(Number(x.amount)),desc:String(x.desc||''),note:String(x.note||'')}));
-  if(!es.length)throw 0;db={entries:es,sample:false};render();
-  if(!online)return toast(`${es.length}건을 불러왔지만 서버에 연결되지 않아 저장하지 못했습니다.`);
-  try{await set(ref(rtdb,ENT),Object.fromEntries(es.map(e=>[e.id,strip(e)])));toast(`${es.length}건을 불러와 서버에 저장했습니다.`)}catch(err){console.error(err);toast('불러온 기록을 서버에 저장하지 못했습니다.')}}catch{toast('가계부 백업 파일이 아닙니다.')}};
-$('#bClear').onclick=()=>{db={entries:[],sample:false};aCur=null;render();toast('예시를 지웠습니다. 날짜를 눌러 기록을 시작하세요.')};
+ try{const d=JSON.parse(await f.text()),es=(Array.isArray(d)?d:d.entries||[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&CM[x.cat]&&Number(x.amount)>0).map(x=>({id:/^[\w-]+$/.test(x.id)?String(x.id):uid(),date:x.date,cat:x.cat,amount:Math.round(Number(x.amount)),desc:String(x.desc||''),note:String(x.note||'')}));
+  const rs=(Array.isArray(d.recurring)?d.recurring:[]).filter(okR).map(r=>normR(/^[\w-]+$/.test(r.id)?String(r.id):uid(),r));
+  if(!es.length&&!rs.length)throw 0;db={entries:es,rec:rs,sample:false};aCur=null;render();
+  const msg=`${es.length}건${rs.length?`과 반복 항목 ${rs.length}개`:''}`;
+  if(!online)return toast(`${msg}를 불러왔지만 서버에 연결되지 않아 저장하지 못했습니다.`);
+  try{await set(ref(rtdb,ENT),Object.fromEntries(es.map(e=>[e.id,strip(e)])));await set(ref(rtdb,REC),Object.fromEntries(rs.map(r=>[r.id,strip(r)])));toast(`${msg}를 불러와 서버에 저장했습니다.`)}catch(err){console.error(err);toast('불러온 기록을 서버에 저장하지 못했습니다.')}}catch{toast('가계부 백업 파일이 아닙니다.')}};
+$('#bClear').onclick=()=>{db={entries:[],rec:[],sample:false};aCur=null;render();toast('예시를 지웠습니다. 날짜를 눌러 기록을 시작하세요.')};
 
 function render(){
+ EX=null;
  $('#banner').hidden=!db.sample;
  const t=location.hash.slice(1);
  renderCal();
@@ -536,8 +588,9 @@ function render(){
  if(mDate)renderM();
 }
 showTab();
-get(ref(rtdb,ENT)).then(snap=>{online=true;const v=snap.val()||{},es=Object.entries(v).map(([id,e])=>({id,...e}));
- db=es.length?{entries:es,sample:false}:{entries:makeSample(),sample:true};aCur=null;render()})
+get(ref(rtdb,'gagyebu')).then(snap=>{online=true;const v=snap.val()||{},es=Object.entries(v.entries||{}).map(([id,e])=>({id,...e})).filter(e=>CM[e.cat]),
+  rs=Object.entries(v.recurring||{}).filter(([,r])=>okR(r)).map(([id,r])=>normR(id,r));
+ db=es.length||rs.length?{entries:es,rec:rs,sample:false}:{...makeSample(),sample:true};aCur=null;render()})
  .catch(e=>{console.error(e);toast('서버에서 기록을 불러오지 못했습니다. 지금 입력하는 내용은 저장되지 않습니다.')});
 </script>
 </body>
