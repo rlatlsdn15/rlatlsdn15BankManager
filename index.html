@@ -278,7 +278,7 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
  .more{display:none}
  /* 하루 4건 초과: 띠 대신 모든 기록을 색 점으로, 한 줄에 4개 */
  .day.many .chip{display:none}
- .xd{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 3px;width:33px;margin:1px auto 0}
+ .xd{display:grid;grid-template-columns:repeat(4,6px);gap:2px 3px;width:max-content;margin:1px auto 0}
  .xd i{width:6px;height:6px;border-radius:50%}
  /* 범례: 색과 항목 이름만 */
  #calLegM{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;margin:0 0 6px;font-size:12px;line-height:1.4;color:var(--mu)}
