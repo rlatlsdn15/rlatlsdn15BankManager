@@ -568,7 +568,7 @@ function totals(list){const t=Object.fromEntries(CATS.map(c=>[c.k,0])),n=Object.
  const inc=t['근로소득']+t['기타소득'],out=OUT.reduce((a,k)=>a+t[k],0),sav=t['저축'];return{t,n,inc,out,sav,net:inc-out-sav,cnt:list.length}}
 const dataMonths=()=>{const s=new Set(inP('all').map(e=>e.date.slice(0,7)));return MONTHS.filter(m=>s.has(m))};
 const sorted=l=>l.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
-const sign=e=>CM[e.cat].t==='in'?'+':CM[e.cat].t==='out'?'−':'';
+const sign=e=>CM[e.cat].t==='in'?'+':'−';// 지출·저축(적금)은 통장에서 빠져나가는 돈이라 −
 const tag=k=>`<span class="tag">${sw(CM[k].c)}${k}</span>`;
 const RP='<span class="rp" title="매달 반복">반복</span>';
 const ruleOf=e=>e.rid&&db.rec.find(r=>r.id===e.rid);
@@ -586,7 +586,7 @@ const ecard=(e,sub,on=true)=>`<button class="ec" data-ed="${e.id}"${on?'':' disa
 // 날짜별로 묶은 카드 목록 (은행 앱의 거래내역처럼)
 function cardsByDay(list,empty){if(!list.length)return`<p class="empty">${empty}</p>`;
  const g=[];for(const e of list){const l=g[g.length-1];if(l&&l.d===e.date)l.es.push(e);else g.push({d:e.date,es:[e]})}
- return g.map(({d,es})=>{const o=es.filter(e=>CM[e.cat].t==='out').reduce((a,e)=>a+e.amount,0);
+ return g.map(({d,es})=>{const o=es.filter(e=>CM[e.cat].t!=='in').reduce((a,e)=>a+e.amount,0);
   return`<div class="eh"><span>${d.slice(0,7)===cur?dayL(d):d.slice(0,4)+'년 '+dayL(d)}</span>${o?`<span>−${won(o)}</span>`:''}</div><div class="eg">${es.map(e=>ecard(e,e.cat+(e.note?' · '+esc(e.note):''))).join('')}</div>`}).join('')}
 
 /* ---------- 탭 ---------- */
@@ -638,7 +638,7 @@ function renderCal(){
  const y=+cur.slice(0,4),m=+cur.slice(5),first=new Date(y,m-1,1).getDay(),D=dim(cur);
  let h='';for(let i=0;i<first;i++)h+=`<div class="day pad${i===0?' we':''}" aria-hidden="true"></div>`;
  for(let d=1;d<=D;d++){const ds=`${cur}-${pad(d)}`,wd=(first+d-1)%7,es=by[ds]||[];
-  const out=es.filter(e=>CM[e.cat].t==='out').reduce((a,e)=>a+e.amount,0);
+  const out=es.filter(e=>CM[e.cat].t!=='in').reduce((a,e)=>a+e.amount,0);
   h+=`<button class="day${wd===0||wd===6?' we':''}${ds===TODAY?' td':''}" data-d="${ds}" aria-label="${m}월 ${d}일 ${WD[wd]}요일, ${es.length}건">
    <span class="num"><span>${d}</span>${out?`<span>−${won(out)}</span>`:''}</span>
    ${es.slice(0,4).map(e=>`<span class="chip" style="background:${CM[e.cat].c};color:${INK(CM[e.cat].c)}" title="${esc(e.cat+' '+won(e.amount)+'원 '+e.desc+(e.rid?' (매달 반복)':''))}">${e.rid?'↻':''}${sign(e)}${won(e.amount)} ${esc(e.desc)}</span>`).join('')}
