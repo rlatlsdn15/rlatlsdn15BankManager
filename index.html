@@ -221,7 +221,8 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
 .mob,.seg,.fab,.dots,.tabs .ic,.mi.mob,.xd,.tot{display:none}
 /* 달력 표시: 항목별(색 띠) ↔ 전체금액(하루 총 지출·총 수입 띠) */
 #t-calendar{--out:light-dark(#d4000f,#ff5a5f);--inc:light-dark(#0047ff,#6f9bff)}
-#calMode{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+#calMode{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin:0 0 12px}
+#calMode .legend{flex:1;min-width:0;margin:0}/* 범례는 토글 오른쪽 */
 .tg{display:inline-flex;background:var(--sf2);border-radius:8px;padding:3px;gap:2px}
 .tg button{border:0;background:none;border-radius:6px;padding:5px 14px;min-height:32px;font-size:14px;font-weight:600;color:var(--mu);cursor:pointer}
 .tg button[aria-pressed=true]{background:var(--sf);color:var(--ink);box-shadow:0 1px 2px #0002}
@@ -433,8 +434,7 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
   <button class="b" id="thisM">이번 달</button>
  </div>
  <div class="sum" id="calSum" data-v="cal list"></div>
- <div id="calMode" data-v="cal"><span class="tg" role="group" aria-label="달력 표시"><button data-am="cat">항목별</button><button data-am="amt">전체금액</button></span><div class="mob" id="calLegM"></div><span class="aleg"><span><i class="o"></i>지출</span><span><i class="i"></i>수입</span></span></div>
- <div class="legend dsk" id="calLeg"></div>
+ <div id="calMode" data-v="cal"><span class="tg" role="group" aria-label="달력 표시"><button data-am="cat">항목별</button><button data-am="amt">전체금액</button></span><div class="legend dsk" id="calLeg"></div><div class="mob" id="calLegM"></div><span class="aleg"><span><i class="o"></i>지출</span><span><i class="i"></i>수입</span></span></div>
  <div class="cal" data-v="cal">
   <div class="wk"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
   <div class="grid" id="grid"></div>
