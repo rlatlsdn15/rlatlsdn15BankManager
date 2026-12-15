@@ -707,7 +707,7 @@ function renderCal(){
    <span class="num"><span>${d}</span>${out?`<span>−${won(out)}</span>`:''}</span>
    ${es.slice(0,4).map(e=>`<span class="chip" style="background:${CM[e.cat].c};color:${INK(CM[e.cat].c)}" title="${esc(e.cat+' '+won(e.amount)+'원 '+e.desc+(e.rid?' (매달 반복)':''))}">${e.rid?'↻':''}${sign(e)}${won(e.amount)} ${esc(e.desc)}</span>`).join('')}
    ${es.length>4?`<span class="more">+${es.length-4}건 더</span><span class="xd" aria-hidden="true">${es.map(e=>`<i style="background:${CM[e.cat].c}"></i>`).join('')}</span>`:''}
-   ${out||inc?`<span class="tot">${out?`<b class="o">${PH.matches?amtS(out):won(out)}</b>`:''}${inc?`<b class="i">${PH.matches?amtS(inc):won(inc)}</b>`:''}</span>`:''}</button>`}
+   ${out||inc?`<span class="tot">${out?`<b class="o">−${PH.matches?amtS(out):won(out)}</b>`:''}${inc?`<b class="i">+${PH.matches?amtS(inc):won(inc)}</b>`:''}</span>`:''}</button>`}
  const tail=(7-(first+D)%7)%7;for(let i=0;i<tail;i++)h+=`<div class="day pad${i===tail-1?' we':''}" aria-hidden="true"></div>`;
  $('#grid').innerHTML=h;
  fitSum();fitTot();
