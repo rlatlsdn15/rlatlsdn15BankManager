@@ -266,7 +266,7 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
  .sum{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:6px}
  .sum div{padding:4px 7px;border-radius:8px;line-height:1.35}
  .sum small{font-size:11px}
- .sum b{font-size:13px;letter-spacing:-.03em}
+ .sum b{display:block;overflow:hidden;font-size:13px;letter-spacing:-.03em}
  #t-calendar[data-view=cal]{overflow:hidden;padding-bottom:8px}
  .cal{flex:1 1 auto;min-height:280px;display:flex;flex-direction:column}
  .grid{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
@@ -281,8 +281,7 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
  .xd{display:grid;grid-template-columns:repeat(4,6px);gap:2px 3px;margin-top:1px}
  .xd i{width:6px;height:6px;border-radius:50%}
  /* 범례: 색과 항목 이름만 */
- #calLegM{margin:0 0 6px;font-size:12px;line-height:1.4;color:var(--mu)}
- #calLegM div{display:flex;justify-content:space-between}
+ #calLegM{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;margin:0 0 6px;font-size:12px;line-height:1.4;color:var(--mu)}
  #calLegM span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
  #calLegM .dot{width:9px;height:9px;border-radius:2px}
  #t-calendar[data-view=list],#t-calendar[data-view=rec]{padding-bottom:88px}
@@ -649,6 +648,11 @@ $('#prev').onclick=()=>setCur(MONTHS[MONTHS.indexOf(cur)-1]);
 $('#next').onclick=()=>setCur(MONTHS[MONTHS.indexOf(cur)+1]);
 $('#thisM').onclick=()=>setCur(MONTHS.includes(TODAY.slice(0,7))?TODAY.slice(0,7):MONTHS[0]);
 
+// 폰: 요약 카드 금액이 칸을 넘으면 네 칸 모두 같은 크기로 줄인다 (13px → 최소 9px)
+function fitSum(){const bs=[...document.querySelectorAll('#calSum b')];for(const b of bs)b.style.fontSize='';
+ if(!PH.matches||!bs[0]?.clientWidth)return;
+ let f=13;while(f>9&&bs.some(b=>b.scrollWidth>b.clientWidth)){f-=.5;for(const b of bs)b.style.fontSize=f+'px'}}
+addEventListener('resize',fitSum);
 function renderCal(){
  selY.value=cur.slice(0,4);selM.value=cur.slice(5);
  for(const o of selM.options)o.disabled=cur.startsWith('2026')&&o.value!=='12';
@@ -657,7 +661,7 @@ function renderCal(){
  const list=sorted(inP(cur)),T=totals(list);
  $('#calSum').innerHTML=[['소득',T.inc],['지출',T.out],['저축',T.sav],['남은 돈',T.net]].map(([l,v])=>`<div><small>${l}</small><b>${won(v)}원</b></div>`).join('');
  $('#calLeg').innerHTML=CATS.map(c=>`<span>${sw(c.c)}${c.k} <em>${won(T.t[c.k])}</em></span>`).join('');
- $('#calLegM').innerHTML=[CATS.slice(0,5),CATS.slice(5)].map(r=>`<div>${r.map(c=>`<span>${sw(c.c)}${c.k}</span>`).join('')}</div>`).join('');
+ $('#calLegM').innerHTML=CATS.map(c=>`<span>${sw(c.c)}${c.k}</span>`).join('');
  const by={};for(const e of list)(by[e.date]??=[]).push(e);
  const y=+cur.slice(0,4),m=+cur.slice(5),first=new Date(y,m-1,1).getDay(),D=dim(cur);
  let h='';for(let i=0;i<first;i++)h+=`<div class="day pad${i===0?' we':''}" aria-hidden="true"></div>`;
@@ -669,6 +673,7 @@ function renderCal(){
    ${es.length>4?`<span class="more">+${es.length-4}건 더</span><span class="xd" aria-hidden="true">${es.map(e=>`<i style="background:${CM[e.cat].c}"></i>`).join('')}</span>`:''}</button>`}
  const tail=(7-(first+D)%7)%7;for(let i=0;i<tail;i++)h+=`<div class="day pad${i===tail-1?' we':''}" aria-hidden="true"></div>`;
  $('#grid').innerHTML=h;
+ fitSum();
  $('#calList').innerHTML=list.length?`<thead><tr><th>날짜</th><th>항목</th><th class="n">금액</th><th>내용</th><th>비고</th><th></th></tr></thead><tbody>`+
   list.map(e=>`<tr><td style="white-space:nowrap">${+e.date.slice(8)}일 (${WD[new Date(e.date+'T00:00').getDay()]})</td><td>${tag(e.cat)}</td><td class="n">${sign(e)}${won(e.amount)}</td><td>${esc(e.desc)}${e.rid?RP:''}</td><td>${esc(e.note)}</td><td><button class="lnk" data-ed="${e.id}">수정</button></td></tr>`).join('')+'</tbody>'
   :`<tbody><tr><td class="empty">이 달에는 아직 기록이 없습니다. 달력의 날짜를 눌러 첫 기록을 남겨 보세요.</td></tr></tbody>`;
