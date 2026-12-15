@@ -296,15 +296,18 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
  .xd{display:grid;grid-template-columns:repeat(4,6px);gap:2px 3px;width:max-content;margin:1px auto 0}
  .xd i{width:6px;height:6px;border-radius:50%}
  /* 항목별 ↔ 전체금액 토글 */
- #calMode{margin:0 0 6px}
- .tg button{padding:2px 10px;min-height:28px;font-size:12px}
+ /* 폰: 지금 모드 버튼 하나만 보이고, 누르면 다른 모드로 바뀐다. 오른쪽에 범례 */
+ #calMode{margin:0 0 6px;flex-wrap:nowrap;justify-content:flex-start;gap:6px}
+ .tg{flex:none;padding:2px}
+ .tg button{padding:2px 0;width:60px;min-height:30px;font-size:12px}
+ .tg button[aria-pressed=false]{display:none}
  .aleg{font-size:12px}
  .aleg i{width:9px;height:9px}
  .tot{gap:0;margin-top:1px;font-size:var(--tf,10.5px);line-height:1.35;letter-spacing:-.04em}
  /* 범례: 색과 항목 이름만 */
- #calLegM{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;margin:0 0 6px;font-size:12px;line-height:1.4;color:var(--mu)}
- #calLegM span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
- #calLegM .dot{width:9px;height:9px;border-radius:2px}
+ #calLegM{display:grid;flex:1;min-width:0;grid-template-columns:repeat(5,auto);justify-content:space-between;column-gap:4px;font-size:10.5px;line-height:1.35;letter-spacing:-.03em;color:var(--mu)}
+ #calLegM span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+ #calLegM .dot{width:7px;height:7px;border-radius:2px}
  #t-calendar[data-view=list],#t-calendar[data-view=rec]{padding-bottom:88px}
  /* + 버튼 */
  .fab{display:none;position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:30px;line-height:1;align-items:center;justify-content:center;box-shadow:0 6px 18px #0004;z-index:9;cursor:pointer}
@@ -430,9 +433,8 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
   <button class="b" id="thisM">이번 달</button>
  </div>
  <div class="sum" id="calSum" data-v="cal list"></div>
- <div id="calMode" data-v="cal"><span class="tg" role="group" aria-label="달력 표시"><button data-am="cat">항목별</button><button data-am="amt">전체금액</button></span><span class="aleg"><span><i class="o"></i>지출</span><span><i class="i"></i>수입</span></span></div>
+ <div id="calMode" data-v="cal"><span class="tg" role="group" aria-label="달력 표시"><button data-am="cat">항목별</button><button data-am="amt">전체금액</button></span><div class="mob" id="calLegM"></div><span class="aleg"><span><i class="o"></i>지출</span><span><i class="i"></i>수입</span></span></div>
  <div class="legend dsk" id="calLeg"></div>
- <div class="mob" id="calLegM" data-v="cal"></div>
  <div class="cal" data-v="cal">
   <div class="wk"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
   <div class="grid" id="grid"></div>
@@ -677,7 +679,7 @@ function setAm(m){const c=$('#t-calendar');if(m==='amt')c.dataset.amt='1';else d
  for(const b of document.querySelectorAll('[data-am]'))b.setAttribute('aria-pressed',b.dataset.am===m);
  try{localStorage.setItem(AMK,m)}catch{}
  fitTot()}
-$('#calMode').addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(b)setAm(b.dataset.am)});
+$('#calMode').addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(b)setAm(PH.matches&&b.getAttribute('aria-pressed')==='true'?(b.dataset.am==='amt'?'cat':'amt'):b.dataset.am)});// 폰은 버튼 하나: 누르면 반대 모드
 setAm((()=>{try{return localStorage.getItem(AMK)}catch{}})()==='amt'?'amt':'cat');
 // 전체금액 띠: 넘치는 칸이 있으면 달력 전체 금액 글자를 같은 크기로 줄인다 (10.5px → 최소 8px)
 function fitTot(){const g=$('#grid'),bs=[...g.querySelectorAll('.tot b')];g.style.removeProperty('--tf');
