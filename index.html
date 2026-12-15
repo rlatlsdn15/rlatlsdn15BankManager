@@ -218,7 +218,7 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
 @media(max-width:600px){.slots{grid-template-columns:repeat(2,minmax(0,140px))}}
 @media(max-width:900px){.donuts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
 /* 폰 전용 요소 (넓은 화면에서는 숨김) */
-.mob,.seg,.fab,.dots,.tabs .ic,.mi.mob{display:none}
+.mob,.seg,.fab,.dots,.tabs .ic,.mi.mob,.xd{display:none}
 .slides,.sl{display:contents}
 .ec{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:11px 12px;border-bottom:1px solid var(--ln);cursor:pointer}
 .ec:last-child{border-bottom:0}
@@ -253,28 +253,37 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
  .tab[hidden]{display:none}
  .tab>*{flex:none}
  /* 보기 전환 (달력|내역|반복, 요약|표|내역) */
- .seg{display:flex;background:var(--sf2);border-radius:10px;padding:3px;gap:2px;margin-top:10px}
- .seg button{flex:1;border:0;background:none;border-radius:8px;min-height:36px;font-size:14px;font-weight:600;color:var(--mu);cursor:pointer}
+ .seg{display:flex;background:var(--sf2);border-radius:10px;padding:3px;gap:2px;margin-top:8px}
+ .seg button{flex:1;border:0;background:none;border-radius:8px;min-height:34px;font-size:14px;font-weight:600;color:var(--mu);cursor:pointer}
  .seg button[aria-pressed=true]{background:var(--sf);color:var(--ink);box-shadow:0 1px 2px #0002}
- .bar{margin:8px 0;flex-wrap:nowrap;gap:6px}
+ .bar{margin:6px 0;flex-wrap:nowrap;gap:6px}
  .bar .ttl{display:none}
  .bar select{flex:1;padding-inline:8px}
  .bar .b{padding-inline:10px}
  h2{font-size:17px;margin:14px 0 8px}
  h2 .cnt{display:block;font-size:13px;font-weight:400}
  /* 달력: 남은 높이를 꽉 채움 */
- .sum{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:8px}
- .sum div{padding:6px 7px;border-radius:8px}
+ .sum{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:6px}
+ .sum div{padding:4px 7px;border-radius:8px;line-height:1.35}
  .sum small{font-size:11px}
  .sum b{font-size:13px;letter-spacing:-.03em}
  #t-calendar[data-view=cal]{overflow:hidden;padding-bottom:8px}
  .cal{flex:1 1 auto;min-height:280px;display:flex;flex-direction:column}
- .grid{flex:1;grid-auto-rows:minmax(0,1fr)}
+ .grid{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
  .wk div{padding:4px}
- .day{min-height:0;padding:4px 3px}
- .chip{font-size:0;height:6px;padding:0;border-radius:2px;flex:none}
+ .day{min-height:0;padding:3px;gap:2px}
+ .num{line-height:1.25}
+ .chip{font-size:0;height:5px;padding:0;border-radius:2px;flex:none}
  .num span+span{display:none}
- .more{font-size:11px;line-height:1}
+ .more{display:none}
+ /* 띠 4개를 넘는 기록: 색 점, 한 줄에 4개 */
+ .xd{display:grid;grid-template-columns:repeat(4,6px);gap:2px 3px;margin-top:1px}
+ .xd i{width:6px;height:6px;border-radius:50%}
+ /* 범례: 색과 항목 이름만 */
+ #calLeg{gap:0 10px;margin:0 0 6px;font-size:12px;line-height:1.4;color:var(--mu)}
+ #calLeg span{gap:4px}
+ #calLeg em{display:none}
+ #calLeg .dot{width:9px;height:9px;border-radius:2px}
  #t-calendar[data-view=list],#t-calendar[data-view=rec]{padding-bottom:88px}
  /* + 버튼 */
  .fab{display:none;position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:30px;line-height:1;align-items:center;justify-content:center;box-shadow:0 6px 18px #0004;z-index:9;cursor:pointer}
@@ -400,7 +409,7 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
   <button class="b" id="thisM">이번 달</button>
  </div>
  <div class="sum" id="calSum" data-v="cal list"></div>
- <div class="legend dsk" id="calLeg"></div>
+ <div class="legend" id="calLeg" data-v="cal"></div>
  <div class="cal" data-v="cal">
   <div class="wk"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
   <div class="grid" id="grid"></div>
@@ -654,7 +663,7 @@ function renderCal(){
   h+=`<button class="day${wd===0||wd===6?' we':''}${ds===TODAY?' td':''}" data-d="${ds}" aria-label="${m}월 ${d}일 ${WD[wd]}요일, ${es.length}건">
    <span class="num"><span>${d}</span>${out?`<span>−${won(out)}</span>`:''}</span>
    ${es.slice(0,4).map(e=>`<span class="chip" style="background:${CM[e.cat].c};color:${INK(CM[e.cat].c)}" title="${esc(e.cat+' '+won(e.amount)+'원 '+e.desc+(e.rid?' (매달 반복)':''))}">${e.rid?'↻':''}${sign(e)}${won(e.amount)} ${esc(e.desc)}</span>`).join('')}
-   ${es.length>4?`<span class="more">+${es.length-4}건 더</span>`:''}</button>`}
+   ${es.length>4?`<span class="more">+${es.length-4}건 더</span><span class="xd" aria-hidden="true">${es.slice(4).map(e=>`<i style="background:${CM[e.cat].c}"></i>`).join('')}</span>`:''}</button>`}
  const tail=(7-(first+D)%7)%7;for(let i=0;i<tail;i++)h+=`<div class="day pad${i===tail-1?' we':''}" aria-hidden="true"></div>`;
  $('#grid').innerHTML=h;
  $('#calList').innerHTML=list.length?`<thead><tr><th>날짜</th><th>항목</th><th class="n">금액</th><th>내용</th><th>비고</th><th></th></tr></thead><tbody>`+
@@ -907,6 +916,9 @@ $('#bList').addEventListener('click',async e=>{const st=e.target.closest('[data-
    - 몇 번의 업데이트를 건너뛰었으면 놓친 것을 최근 5개까지 한꺼번에 보여 준다 (다시 보기 메뉴는 없음)
    쓰는 법: 유저가 알아챌 변화만, 한 줄에 하나, 3개 이내. "무엇이 바뀌었고 어디서 쓰는지"를 유저 말로. 내부 정리는 넣지 않는다. */
 const NEWS=[
+ {v:'2026-12-15.2',title:'폰 달력이 더 알아보기 쉬워졌습니다',items:[
+  '폰 달력 위에 색과 항목 이름을 짝지은 안내가 생겼습니다.',
+  '하루 기록이 4건을 넘으면 「+N건 더」 대신 나머지 기록이 항목 색의 점으로 보입니다.']},
  {v:'2026-12-15',title:'게시판이 생겼습니다',items:[
   '「게시판」 탭이 새로 생겼습니다. 고쳤으면 하는 점이나 바꾸고 싶은 점을 적어 두면 모든 유저가 함께 보고, 할 일 → 진행 중 → 완료로 표시할 수 있습니다.',
   '저축(적금)도 통장에서 빠져나가는 돈이라 이제 금액 앞에 −가 붙고, 하루 합계에도 들어갑니다.',
