@@ -289,9 +289,10 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
  .aleg span{display:inline-flex;align-items:center;gap:4px}
  .aleg i{width:9px;height:9px;border-radius:2px}
  .aleg .o{background:var(--out)}.aleg .i{background:var(--inc)}
- .tot{flex-direction:column;align-items:flex-end;gap:1px;margin-top:1px;font-size:10.5px;line-height:1.2;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
- .tot .o{color:var(--out)}.tot .i{color:var(--inc)}
- #t-calendar{--out:light-dark(#d4000f,#ff5a5f);--inc:light-dark(#0047ff,#6f9bff)}
+ .tot{flex-direction:column;align-items:stretch;gap:2px;margin-top:1px;font-size:var(--tf,10.5px);line-height:1.35;letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+ .tot b{display:block;border-radius:3px;padding:0 2px;text-align:center;color:#fff;overflow:hidden}
+ .tot .o{background:var(--out)}.tot .i{background:var(--inc)}
+ #t-calendar{--out:#E60012;--inc:#0047FF}
  #t-calendar[data-amt] .chip,#t-calendar[data-amt] .xd,#t-calendar[data-amt] #calLegM{display:none}
  #t-calendar[data-amt] .tot,#t-calendar[data-amt] .aleg{display:flex}
  /* 범례: 색과 항목 이름만 */
@@ -668,9 +669,15 @@ $('#thisM').onclick=()=>setCur(MONTHS.includes(TODAY.slice(0,7))?TODAY.slice(0,7
 const AMK='gagyebu.calMode',amtS=v=>v>=1e8?+(v/1e8).toFixed(1)+'억':v>=1e6?won(v/1e4)+'만':won(v);// 칸이 좁아 100만 원부터 만, 1억부터 억 단위
 function setAm(m){const c=$('#t-calendar');if(m==='amt')c.dataset.amt='1';else delete c.dataset.amt;
  for(const b of document.querySelectorAll('[data-am]'))b.setAttribute('aria-pressed',b.dataset.am===m);
- try{localStorage.setItem(AMK,m)}catch{}}
+ try{localStorage.setItem(AMK,m)}catch{}
+ fitTot()}
 $('#calMode').addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(b)setAm(b.dataset.am)});
 setAm((()=>{try{return localStorage.getItem(AMK)}catch{}})()==='amt'?'amt':'cat');
+// 전체금액 띠: 넘치는 칸이 있으면 달력 전체 금액 글자를 같은 크기로 줄인다 (10.5px → 최소 8px)
+function fitTot(){const g=$('#grid'),bs=[...g.querySelectorAll('.tot b')];g.style.removeProperty('--tf');
+ if(!PH.matches||!bs.length||!bs[0].clientWidth)return;
+ let f=10.5;while(f>8&&bs.some(b=>b.scrollWidth>b.clientWidth)){f-=.5;g.style.setProperty('--tf',f+'px')}}
+addEventListener('resize',()=>fitTot());
 function fitSum(){const bs=[...document.querySelectorAll('#calSum b')];for(const b of bs)b.style.fontSize='';
  if(!PH.matches||!bs[0]?.clientWidth)return;
  let f=13;while(f>9&&bs.some(b=>b.scrollWidth>b.clientWidth)){f-=.5;for(const b of bs)b.style.fontSize=f+'px'}}
@@ -696,7 +703,7 @@ function renderCal(){
    ${out||inc?`<span class="tot">${out?`<b class="o">${amtS(out)}</b>`:''}${inc?`<b class="i">${amtS(inc)}</b>`:''}</span>`:''}</button>`}
  const tail=(7-(first+D)%7)%7;for(let i=0;i<tail;i++)h+=`<div class="day pad${i===tail-1?' we':''}" aria-hidden="true"></div>`;
  $('#grid').innerHTML=h;
- fitSum();
+ fitSum();fitTot();
  $('#calList').innerHTML=list.length?`<thead><tr><th>날짜</th><th>항목</th><th class="n">금액</th><th>내용</th><th>비고</th><th></th></tr></thead><tbody>`+
   list.map(e=>`<tr><td style="white-space:nowrap">${+e.date.slice(8)}일 (${WD[new Date(e.date+'T00:00').getDay()]})</td><td>${tag(e.cat)}</td><td class="n">${sign(e)}${won(e.amount)}</td><td>${esc(e.desc)}${e.rid?RP:''}</td><td>${esc(e.note)}</td><td><button class="lnk" data-ed="${e.id}">수정</button></td></tr>`).join('')+'</tbody>'
   :`<tbody><tr><td class="empty">이 달에는 아직 기록이 없습니다. 달력의 날짜를 눌러 첫 기록을 남겨 보세요.</td></tr></tbody>`;
