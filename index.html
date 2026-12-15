@@ -219,6 +219,21 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
 @media(max-width:900px){.donuts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
 /* 폰 전용 요소 (넓은 화면에서는 숨김) */
 .mob,.seg,.fab,.dots,.tabs .ic,.mi.mob,.xd,.tot{display:none}
+/* 달력 표시: 항목별(색 띠) ↔ 전체금액(하루 총 지출·총 수입 띠) */
+#t-calendar{--out:#E60012;--inc:#0047FF}
+#calMode{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.tg{display:inline-flex;background:var(--sf2);border-radius:8px;padding:3px;gap:2px}
+.tg button{border:0;background:none;border-radius:6px;padding:5px 14px;min-height:32px;font-size:14px;font-weight:600;color:var(--mu);cursor:pointer}
+.tg button[aria-pressed=true]{background:var(--sf);color:var(--ink);box-shadow:0 1px 2px #0002}
+.aleg{display:none;gap:14px;font-size:14px;color:var(--mu)}
+.aleg span{display:inline-flex;align-items:center;gap:6px}
+.aleg i{width:12px;height:12px;border-radius:3px}
+.aleg .o{background:var(--out)}.aleg .i{background:var(--inc)}
+.tot{flex-direction:column;align-items:stretch;gap:3px;font-size:13px;font-weight:700;line-height:1.45;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tot b{display:block;border-radius:4px;padding:1px 6px;text-align:center;color:#fff;overflow:hidden}
+.tot .o{background:var(--out)}.tot .i{background:var(--inc)}
+#t-calendar[data-amt] .chip,#t-calendar[data-amt] .xd,#t-calendar[data-amt] .more,#t-calendar[data-amt] #calLegM,#t-calendar[data-amt] #calLeg,#t-calendar[data-amt] .num span+span{display:none}
+#t-calendar[data-amt] .tot,#t-calendar[data-amt] .aleg{display:flex}
 .slides,.sl{display:contents}
 .ec{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:11px 12px;border-bottom:1px solid var(--ln);cursor:pointer}
 .ec:last-child{border-bottom:0}
@@ -281,20 +296,12 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
  .xd{display:grid;grid-template-columns:repeat(4,6px);gap:2px 3px;width:max-content;margin:1px auto 0}
  .xd i{width:6px;height:6px;border-radius:50%}
  /* 항목별 ↔ 전체금액 토글 */
- #calMode{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
- .tg{display:inline-flex;background:var(--sf2);border-radius:8px;padding:2px;gap:2px}
- .tg button{border:0;background:none;border-radius:6px;padding:2px 10px;min-height:28px;font-size:12px;font-weight:600;color:var(--mu);cursor:pointer}
- .tg button[aria-pressed=true]{background:var(--sf);color:var(--ink);box-shadow:0 1px 2px #0002}
- .aleg{display:none;gap:12px;font-size:12px;color:var(--mu)}
- .aleg span{display:inline-flex;align-items:center;gap:4px}
- .aleg i{width:9px;height:9px;border-radius:2px}
- .aleg .o{background:var(--out)}.aleg .i{background:var(--inc)}
- .tot{flex-direction:column;align-items:stretch;gap:2px;margin-top:1px;font-size:var(--tf,10.5px);line-height:1.35;letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
- .tot b{display:block;border-radius:3px;padding:0 2px;text-align:center;color:#fff;overflow:hidden}
- .tot .o{background:var(--out)}.tot .i{background:var(--inc)}
- #t-calendar{--out:#E60012;--inc:#0047FF}
- #t-calendar[data-amt] .chip,#t-calendar[data-amt] .xd,#t-calendar[data-amt] #calLegM{display:none}
- #t-calendar[data-amt] .tot,#t-calendar[data-amt] .aleg{display:flex}
+ #calMode{margin:0 0 6px}
+ .tg button{padding:2px 10px;min-height:28px;font-size:12px}
+ .aleg{font-size:12px}
+ .aleg i{width:9px;height:9px}
+ .tot{gap:2px;margin-top:1px;font-size:var(--tf,10.5px);line-height:1.35;letter-spacing:-.04em}
+ .tot b{border-radius:3px;padding:0 2px}
  /* 범례: 색과 항목 이름만 */
  #calLegM{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;margin:0 0 6px;font-size:12px;line-height:1.4;color:var(--mu)}
  #calLegM span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
@@ -424,8 +431,8 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
   <button class="b" id="thisM">이번 달</button>
  </div>
  <div class="sum" id="calSum" data-v="cal list"></div>
+ <div id="calMode" data-v="cal"><span class="tg" role="group" aria-label="달력 표시"><button data-am="cat">항목별</button><button data-am="amt">전체금액</button></span><span class="aleg"><span><i class="o"></i>지출</span><span><i class="i"></i>수입</span></span></div>
  <div class="legend dsk" id="calLeg"></div>
- <div class="mob" id="calMode" data-v="cal"><span class="tg" role="group" aria-label="달력 표시"><button data-am="cat">항목별</button><button data-am="amt">전체금액</button></span><span class="aleg"><span><i class="o"></i>지출</span><span><i class="i"></i>수입</span></span></div>
  <div class="mob" id="calLegM" data-v="cal"></div>
  <div class="cal" data-v="cal">
   <div class="wk"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
@@ -678,6 +685,7 @@ function fitTot(){const g=$('#grid'),bs=[...g.querySelectorAll('.tot b')];g.styl
  if(!PH.matches||!bs.length||!bs[0].clientWidth)return;
  let f=10.5;while(f>8&&bs.some(b=>b.scrollWidth>b.clientWidth)){f-=.5;g.style.setProperty('--tf',f+'px')}}
 addEventListener('resize',()=>fitTot());
+PH.addEventListener('change',()=>{if(!$('#app').hidden)render()});// 폰↔PC 폭이 바뀌면 금액 표기(만·억 ↔ 전체)를 다시 그림
 function fitSum(){const bs=[...document.querySelectorAll('#calSum b')];for(const b of bs)b.style.fontSize='';
  if(!PH.matches||!bs[0]?.clientWidth)return;
  let f=13;while(f>9&&bs.some(b=>b.scrollWidth>b.clientWidth)){f-=.5;for(const b of bs)b.style.fontSize=f+'px'}}
@@ -700,7 +708,7 @@ function renderCal(){
    <span class="num"><span>${d}</span>${out?`<span>−${won(out)}</span>`:''}</span>
    ${es.slice(0,4).map(e=>`<span class="chip" style="background:${CM[e.cat].c};color:${INK(CM[e.cat].c)}" title="${esc(e.cat+' '+won(e.amount)+'원 '+e.desc+(e.rid?' (매달 반복)':''))}">${e.rid?'↻':''}${sign(e)}${won(e.amount)} ${esc(e.desc)}</span>`).join('')}
    ${es.length>4?`<span class="more">+${es.length-4}건 더</span><span class="xd" aria-hidden="true">${es.map(e=>`<i style="background:${CM[e.cat].c}"></i>`).join('')}</span>`:''}
-   ${out||inc?`<span class="tot">${out?`<b class="o">${amtS(out)}</b>`:''}${inc?`<b class="i">${amtS(inc)}</b>`:''}</span>`:''}</button>`}
+   ${out||inc?`<span class="tot">${out?`<b class="o">${PH.matches?amtS(out):won(out)}</b>`:''}${inc?`<b class="i">${PH.matches?amtS(inc):won(inc)}</b>`:''}</span>`:''}</button>`}
  const tail=(7-(first+D)%7)%7;for(let i=0;i<tail;i++)h+=`<div class="day pad${i===tail-1?' we':''}" aria-hidden="true"></div>`;
  $('#grid').innerHTML=h;
  fitSum();fitTot();
