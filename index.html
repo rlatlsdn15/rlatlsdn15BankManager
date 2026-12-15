@@ -209,6 +209,12 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
 .st.s-done{background:var(--sf2);color:var(--mu)}
 .pb{margin:0;white-space:pre-wrap;font-size:14px}
 .pm{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;color:var(--mu);font-size:13px}
+/* 업데이트 알림 */
+.nws{display:grid;gap:18px;margin:14px 0 18px}
+.nws h3{margin:0 0 6px;font-size:16px}
+.nws h3 small{color:var(--mu);font-weight:400;font-size:13px;margin-left:8px;white-space:nowrap}
+.nws ul{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:15px}
+#nw .fb button{justify-content:center}
 @media(max-width:600px){.slots{grid-template-columns:repeat(2,minmax(0,140px))}}
 @media(max-width:900px){.donuts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
 /* 폰 전용 요소 (넓은 화면에서는 숨김) */
@@ -373,6 +379,7 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
     <hr class="mob">
     <button class="mi" id="bPhoto" role="menuitem">프로필 사진 변경</button>
     <button class="mi" id="bPhotoDel" role="menuitem">프로필 사진 삭제</button>
+    <button class="mi" id="bNews" role="menuitem">업데이트 내역</button>
     <hr>
     <button class="mi" id="bLogout" role="menuitem">유저 변경 (로그아웃)</button>
    </div>
@@ -488,6 +495,12 @@ legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
   <label class="chk"><input type="checkbox" id="fR"><div>매달 반복<span id="fRd"> — 매월 같은 날 자동으로 기록됩니다</span></div></label>
   <div class="fb"><button type="submit" class="b pri" id="fS">추가</button><button type="button" class="b" id="fX" hidden>편집 취소</button></div>
  </form>
+</div></div>
+<!-- 업데이트 알림: 새 버전을 처음 열었을 때 한 번 -->
+<div class="ov" id="nw" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="nwT">
+ <div class="mh"><h2 id="nwT"></h2><button class="x" id="nwX" aria-label="닫기">×</button></div>
+ <div class="nws" id="nwL"></div>
+ <div class="fb"><button class="b pri" id="nwOk">확인</button></div>
 </div></div>
 <button class="fab" id="fab" aria-label="오늘 기록 추가">+</button>
 </div><!-- #app -->
@@ -888,6 +901,36 @@ $('#bList').addEventListener('click',async e=>{const st=e.target.closest('[data-
  if(dl){if(!dl.dataset.arm){dl.dataset.arm=1;dl.textContent='정말 삭제';dl.style.color='var(--ink)';return}
   try{await remove(ref(rtdb,`board/${p.id}`));if(bEdit===p.id)resetB();toast('메모를 삭제했습니다.')}catch(x){console.error(x);toast('메모를 삭제하지 못했습니다.')}}});
 
+/* ---------- 업데이트 알림 ----------
+   업데이트할 때 NEWS 맨 위에 한 덩어리를 추가한다 (v: 날짜, 같은 날 두 번이면 '2026-12-15.2'처럼).
+   기기마다 마지막으로 본 v를 localStorage에 적어 두고, 더 새로운 것이 있으면 로그인 직후 한 번 띄운다 (서버 비용 없음).
+   - 처음 쓰는 사람(기록이 하나도 없고 본 적도 없음)에게는 띄우지 않고 지금 버전만 적어 둔다
+   - 몇 번의 업데이트를 건너뛰었으면 놓친 것을 최근 5개까지 한꺼번에 보여 준다
+   쓰는 법: 유저가 알아챌 변화만, 한 줄에 하나, 3개 이내. "무엇이 바뀌었고 어디서 쓰는지"를 유저 말로. 내부 정리는 넣지 않는다. */
+const NEWS=[
+ {v:'2026-12-15',title:'게시판이 생겼습니다',items:[
+  '「게시판」 탭이 새로 생겼습니다. 고쳤으면 하는 점이나 바꾸고 싶은 점을 적어 두면 모든 유저가 함께 보고, 할 일 → 진행 중 → 완료로 표시할 수 있습니다.',
+  '저축(적금)도 통장에서 빠져나가는 돈이라 이제 금액 앞에 −가 붙고, 하루 합계에도 들어갑니다.',
+  '앞으로 업데이트가 있으면 이렇게 한 번 알려 드립니다. 지난 내용은 유저 메뉴의 「업데이트 내역」에서 다시 볼 수 있습니다.']},
+];
+const NWK='gagyebu.seenNews';
+const nwGet=()=>{try{return localStorage.getItem(NWK)}catch{return null}};
+const nwSet=v=>{try{localStorage.setItem(NWK,v)}catch{}};
+let nwMark=false;
+function openNews(list,mark){nwMark=mark;
+ $('#nwT').textContent=mark?'새로워진 점':'업데이트 내역';
+ $('#nwL').innerHTML=list.map(n=>`<section><h3>${esc(n.title)}<small>${+n.v.slice(0,4)}년 ${+n.v.slice(5,7)}월 ${+n.v.slice(8,10)}일</small></h3><ul>${n.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></section>`).join('');
+ $('#nw').hidden=false;$('#nw .modal').scrollTop=0;if(!PH.matches)$('#nwOk').focus()}
+function closeNews(){if($('#nw').hidden)return;$('#nw').hidden=true;if(nwMark)nwSet(NEWS[0].v);nwMark=false}
+function checkNews(){const seen=nwGet(),top=NEWS[0].v;if(seen===top)return;
+ if(!seen&&!db.entries.length&&!db.rec.length)return nwSet(top);// 처음 쓰는 사람
+ const ls=seen?NEWS.filter(n=>n.v>seen).slice(0,5):NEWS.slice(0,1);// 이 기기에서 처음 열면 가장 최근 것만
+ ls.length?openNews(ls,true):nwSet(top)}
+$('#nwOk').onclick=$('#nwX').onclick=closeNews;
+$('#nw').addEventListener('click',e=>{if(e.target.id==='nw')closeNews()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeNews()});
+$('#bNews').onclick=()=>{menu(false);openNews(NEWS,false)};
+
 /* ---------- 데이터 관리 ---------- */
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
 const stamp=()=>TODAY.replace(/-/g,'');
@@ -1037,7 +1080,7 @@ async function enter(slot){
   document.title=`${p.name}의 가계부`;
   watchBoard();
   const t=wantTab||'calendar';wantTab=null;
-  gate(null);go('Main/'+TABN[t]);showTab(t);
+  gate(null);go('Main/'+TABN[t]);showTab(t);checkNews();
  }catch(x){console.error(x);if(me?.slot!==slot)return;
   $('#ldSpin').hidden=true;$('#ldS').textContent='서버에서 기록을 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.';$('#ldBtns').hidden=false}
 }
@@ -1068,7 +1111,7 @@ $('#fPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
  try{await savePhoto(d);toast('프로필 사진을 바꿨습니다.')}catch(x){console.error(x);toast('사진을 저장하지 못했습니다. 데이터베이스 규칙을 확인해 주세요.')}};
 $('#bPhotoDel').onclick=async()=>{menu(false);if(!me)return;
  try{await savePhoto(null);toast('프로필 사진을 지웠습니다.')}catch(x){console.error(x);toast('사진을 지우지 못했습니다.')}};
-async function logout(){menu(false);if(mDate)closeM();online=false;bOff?.();bOff=null;board=[];resetB();$('#bW').open=false;ENT=REC='';db={entries:[],rec:[]};me=null;
+async function logout(){menu(false);if(mDate)closeM();$('#nw').hidden=true;nwMark=false;online=false;bOff?.();bOff=null;board=[];resetB();$('#bW').open=false;ENT=REC='';db={entries:[],rec:[]};me=null;
  document.title='가계부';await signOut(auth).catch(()=>{})}
 $('#bLogout').onclick=async()=>{await logout();toLogin()};
 boot(true);
